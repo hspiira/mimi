@@ -2,7 +2,17 @@
 
 from fastapi import APIRouter
 
-from app.api.v1.endpoints import auth, health, lpos, purchase_requests, quotations, suppliers
+from app.api.v1.endpoints import (
+    auth,
+    delivery_notes,
+    health,
+    invoices,
+    lpos,
+    payments,
+    purchase_requests,
+    quotations,
+    suppliers,
+)
 
 api_router = APIRouter()
 
@@ -20,3 +30,18 @@ api_router.include_router(
     tags=["quotations"],
 )
 api_router.include_router(lpos.router, prefix="/lpos", tags=["lpos"])
+api_router.include_router(
+    delivery_notes.router,
+    prefix="/delivery-notes",
+    tags=["delivery-notes"],
+)
+api_router.include_router(
+    invoices.router,
+    prefix="/invoices",
+    tags=["invoices"],
+)
+api_router.include_router(
+    payments.router,
+    prefix="/payments",
+    tags=["payments"],
+)

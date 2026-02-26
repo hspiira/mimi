@@ -4,7 +4,10 @@ from __future__ import annotations
 
 from typing import Protocol
 
+from app.application.dtos.delivery_note import DeliveryNoteCreate, DeliveryNoteResult
+from app.application.dtos.invoice import InvoiceCreate, InvoiceResult
 from app.application.dtos.lpo import LpoResult
+from app.application.dtos.payment import PaymentCreate, PaymentResult
 from app.application.dtos.purchase_request import PurchaseRequestCreate, PurchaseRequestResult
 from app.application.dtos.quotation import QuotationCreate, QuotationResult
 from app.application.dtos.supplier import SupplierResult
@@ -92,4 +95,64 @@ class ILpoRepository(Protocol):
         currency: str,
     ) -> LpoResult:
         """Create an LPO (issued)."""
+        ...
+
+
+class IDeliveryNoteRepository(Protocol):
+    """Protocol for delivery note repository."""
+
+    async def get_by_id(self, id: str) -> DeliveryNoteResult | None:
+        """Return delivery note by id or None."""
+        ...
+
+    async def list_by_lpo_id(self, lpo_id: str) -> list[DeliveryNoteResult]:
+        """Return all delivery notes for an LPO."""
+        ...
+
+    async def create(self, data: DeliveryNoteCreate) -> DeliveryNoteResult:
+        """Create a delivery note."""
+        ...
+
+    async def sum_amount_by_lpo_id(self, lpo_id: str) -> int:
+        """Return total delivered amount (minor units) for an LPO."""
+        ...
+
+
+class IInvoiceRepository(Protocol):
+    """Protocol for invoice repository."""
+
+    async def get_by_id(self, id: str) -> InvoiceResult | None:
+        """Return invoice by id or None."""
+        ...
+
+    async def list_by_lpo_id(self, lpo_id: str) -> list[InvoiceResult]:
+        """Return all invoices for an LPO."""
+        ...
+
+    async def create(self, data: InvoiceCreate) -> InvoiceResult:
+        """Create an invoice."""
+        ...
+
+    async def sum_amount_by_lpo_id(self, lpo_id: str) -> int:
+        """Return total invoiced amount (minor units) for an LPO."""
+        ...
+
+
+class IPaymentRepository(Protocol):
+    """Protocol for payment repository."""
+
+    async def get_by_id(self, id: str) -> PaymentResult | None:
+        """Return payment by id or None."""
+        ...
+
+    async def list_by_invoice_id(self, invoice_id: str) -> list[PaymentResult]:
+        """Return all payments for an invoice."""
+        ...
+
+    async def create(self, data: PaymentCreate) -> PaymentResult:
+        """Create a payment."""
+        ...
+
+    async def sum_amount_by_invoice_id(self, invoice_id: str) -> int:
+        """Return total paid amount (minor units) for an invoice."""
         ...

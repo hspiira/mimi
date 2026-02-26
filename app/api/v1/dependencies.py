@@ -9,7 +9,19 @@ from typing import Annotated
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.application.use_cases.delivery_note import (
+    CreateDeliveryNoteUseCase,
+    ListDeliveryNotesByLpoUseCase,
+)
+from app.application.use_cases.invoice import (
+    CreateInvoiceUseCase,
+    ListInvoicesByLpoUseCase,
+)
 from app.application.use_cases.lpo import IssueLpoUseCase, ListLposUseCase
+from app.application.use_cases.payment import (
+    CreatePaymentUseCase,
+    ListPaymentsByInvoiceUseCase,
+)
 from app.application.use_cases.purchase_request import (
     CreatePurchaseRequestUseCase,
     ListPurchaseRequestsUseCase,
@@ -23,7 +35,12 @@ from app.application.use_cases.quotation import (
 from app.application.use_cases.supplier import CreateSupplierUseCase, ListSuppliersUseCase
 from app.core.config import Settings, get_settings
 from app.infrastructure.persistence.database import get_db, get_db_transactional
+from app.infrastructure.persistence.repositories.delivery_note_repo import (
+    DeliveryNoteRepository,
+)
+from app.infrastructure.persistence.repositories.invoice_repo import InvoiceRepository
 from app.infrastructure.persistence.repositories.lpo_repo import LpoRepository
+from app.infrastructure.persistence.repositories.payment_repo import PaymentRepository
 from app.infrastructure.persistence.repositories.purchase_request_repo import (
     PurchaseRequestRepository,
 )
@@ -56,6 +73,18 @@ __all__ = [
     "get_lpo_number_generator",
     "get_issue_lpo_use_case",
     "get_list_lpos_use_case",
+    "get_delivery_note_repository",
+    "get_delivery_note_repository_transactional",
+    "get_create_delivery_note_use_case",
+    "get_list_delivery_notes_by_lpo_use_case",
+    "get_invoice_repository",
+    "get_invoice_repository_transactional",
+    "get_create_invoice_use_case",
+    "get_list_invoices_by_lpo_use_case",
+    "get_payment_repository",
+    "get_payment_repository_transactional",
+    "get_create_payment_use_case",
+    "get_list_payments_by_invoice_use_case",
 ]
 
 
@@ -233,3 +262,108 @@ def get_list_lpos_use_case(
 ) -> ListLposUseCase:
     """List LPOs use case."""
     return ListLposUseCase(repo)
+
+
+async def get_delivery_note_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> DeliveryNoteRepository:
+    """Delivery note repository for read operations."""
+    return DeliveryNoteRepository(session)
+
+
+async def get_delivery_note_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> DeliveryNoteRepository:
+    """Delivery note repository for write operations (same transaction)."""
+    return DeliveryNoteRepository(session)
+
+
+def get_create_delivery_note_use_case(
+    delivery_repo: Annotated[
+        DeliveryNoteRepository,
+        Depends(get_delivery_note_repository_transactional),
+    ],
+    lpo_repo: Annotated[LpoRepository, Depends(get_lpo_repository)],
+) -> CreateDeliveryNoteUseCase:
+    """Create delivery note use case (transactional)."""
+    return CreateDeliveryNoteUseCase(delivery_repo, lpo_repo)
+
+
+def get_list_delivery_notes_by_lpo_use_case(
+    repo: Annotated[
+        DeliveryNoteRepository, Depends(get_delivery_note_repository)
+    ],
+) -> ListDeliveryNotesByLpoUseCase:
+    """List delivery notes by LPO use case."""
+    return ListDeliveryNotesByLpoUseCase(repo)
+
+
+async def get_invoice_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> InvoiceRepository:
+    """Invoice repository for read operations."""
+    return InvoiceRepository(session)
+
+
+async def get_invoice_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> InvoiceRepository:
+    """Invoice repository for write operations (same transaction)."""
+    return InvoiceRepository(session)
+
+
+def get_create_invoice_use_case(
+    invoice_repo: Annotated[
+        InvoiceRepository,
+        Depends(get_invoice_repository_transactional),
+    ],
+    delivery_repo: Annotated[
+        DeliveryNoteRepository,
+        Depends(get_delivery_note_repository),
+    ],
+    lpo_repo: Annotated[LpoRepository, Depends(get_lpo_repository)],
+) -> CreateInvoiceUseCase:
+    """Create invoice use case (transactional)."""
+    return CreateInvoiceUseCase(invoice_repo, delivery_repo, lpo_repo)
+
+
+def get_list_invoices_by_lpo_use_case(
+    repo: Annotated[InvoiceRepository, Depends(get_invoice_repository)],
+) -> ListInvoicesByLpoUseCase:
+    """List invoices by LPO use case."""
+    return ListInvoicesByLpoUseCase(repo)
+
+
+async def get_payment_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> PaymentRepository:
+    """Payment repository for read operations."""
+    return PaymentRepository(session)
+
+
+async def get_payment_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> PaymentRepository:
+    """Payment repository for write operations (same transaction)."""
+    return PaymentRepository(session)
+
+
+def get_create_payment_use_case(
+    payment_repo: Annotated[
+        PaymentRepository,
+        Depends(get_payment_repository_transactional),
+    ],
+    invoice_repo: Annotated[
+        InvoiceRepository,
+        Depends(get_invoice_repository),
+    ],
+) -> CreatePaymentUseCase:
+    """Create payment use case (transactional)."""
+    return CreatePaymentUseCase(payment_repo, invoice_repo)
+
+
+def get_list_payments_by_invoice_use_case(
+    repo: Annotated[PaymentRepository, Depends(get_payment_repository)],
+) -> ListPaymentsByInvoiceUseCase:
+    """List payments by invoice use case."""
+    return ListPaymentsByInvoiceUseCase(repo)

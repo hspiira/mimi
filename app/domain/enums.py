@@ -40,3 +40,22 @@ class LpoStatus(str, Enum):
     PARTIALLY_DELIVERED = "partially_delivered"
     FULLY_DELIVERED = "fully_delivered"
     CLOSED = "closed"
+
+
+class DeliveryNoteStatus(str, Enum):
+    """Delivery note status."""
+
+    RECORDED = "recorded"
+
+
+class InvoiceStatus(str, Enum):
+    """Invoice status."""
+
+    RECORDED = "recorded"
+    PAID = "paid"
+
+
+class PaymentStatus(str, Enum):
+    """Payment status."""
+
+    RECORDED = "recorded"

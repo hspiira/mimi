@@ -12,9 +12,14 @@ An internal enterprise procurement and LPO lifecycle management system that digi
 
 ## Deployment
 
-Deployment strategy is **TBD**. Options: (A) backend-only / frontend separate repo, (B) monolith (API + SPA in same repo), (C) monorepo with separate deploy. See [docs/PLANNING_SUMMARY.md](docs/PLANNING_SUMMARY.md) §13.
+Mimi uses **Option C: monorepo with separate deploy** (see [docs/PLANNING_SUMMARY.md](docs/PLANNING_SUMMARY.md) §13):
+
+- Backend (FastAPI) and frontend (TanStack Start React) live in this repo.
+- They are built and deployed as separate artifacts (API service + static frontend).
 
 ## Run (development)
+
+Backend:
 
 ```bash
 uv sync
@@ -22,7 +27,17 @@ uv run python main.py
 ```
 
 API: http://localhost:8000  
-Docs: http://localhost:8000/api/v1/docs
+Docs (Scalar): http://localhost:8000/api/v1/docs
+
+Frontend:
+
+```bash
+cd frontend
+pnpm install   # first time only
+pnpm dev
+```
+
+Frontend dev server: http://localhost:3000 (proxies `/api` to `http://localhost:8000`).
 
 ## Project layout
 

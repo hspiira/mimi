@@ -5,6 +5,7 @@ from scalar_fastapi import get_scalar_api_reference
 
 from app.api.v1.router import api_router
 from app.core.config import get_settings
+from app.core.exception_handlers import register_exception_handlers
 
 app = FastAPI(
     title=get_settings().app_name,
@@ -35,4 +36,6 @@ async def scalar_docs():
     )
 
 
+register_exception_handlers(app)
 app.include_router(api_router, prefix="/api/v1")
+

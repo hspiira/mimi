@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 
+import '../app.css'
 import type { ReactNode } from 'react'
 import {
   Outlet,
@@ -7,6 +8,7 @@ import {
   HeadContent,
   Scripts,
 } from '@tanstack/react-router'
+import { AuthProvider } from '../contexts/auth'
 
 export const Route = createRootRoute({
   head: () => ({
@@ -22,6 +24,21 @@ export const Route = createRootRoute({
         title: 'Mimi',
       },
     ],
+    links: [
+      {
+        rel: 'preconnect',
+        href: 'https://fonts.googleapis.com',
+      },
+      {
+        rel: 'preconnect',
+        href: 'https://fonts.gstatic.com',
+        crossOrigin: 'anonymous',
+      },
+      {
+        rel: 'stylesheet',
+        href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap',
+      },
+    ],
   }),
   component: RootComponent,
 })
@@ -29,18 +46,20 @@ export const Route = createRootRoute({
 function RootComponent() {
   return (
     <RootDocument>
-      <Outlet />
+      <AuthProvider>
+        <Outlet />
+      </AuthProvider>
     </RootDocument>
   )
 }
 
 function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html>
+    <html lang="en" className="font-sans antialiased">
       <head>
         <HeadContent />
       </head>
-      <body>
+      <body className="min-h-screen bg-black text-gray-100">
         {children}
         <Scripts />
       </body>

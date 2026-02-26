@@ -13,7 +13,7 @@ class CuidMixin:
     """Mixin for models using CUID2 as primary key."""
 
     @declared_attr
-    def id(cls) -> Mapped[str]:  # type: ignore[override]
+    def id(cls) -> Mapped[str]:
         return mapped_column(String, primary_key=True, default=generate_cuid)
 
 
@@ -21,7 +21,7 @@ class TimestampMixin:
     """Mixin for created_at and updated_at (timezone-aware)."""
 
     @declared_attr
-    def created_at(cls) -> Mapped[datetime]:  # type: ignore[override]
+    def created_at(cls) -> Mapped[datetime]:
         return mapped_column(
             DateTime(timezone=True),
             server_default=func.now(),
@@ -29,7 +29,7 @@ class TimestampMixin:
         )
 
     @declared_attr
-    def updated_at(cls) -> Mapped[datetime]:  # type: ignore[override]
+    def updated_at(cls) -> Mapped[datetime]:
         return mapped_column(
             DateTime(timezone=True),
             server_default=func.now(),

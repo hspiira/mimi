@@ -11,7 +11,10 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 from app.core.config import get_settings
 from app.infrastructure.persistence.database import Base
 
-import app.infrastructure.persistence.models as _models  # noqa: F401
+import app.infrastructure.persistence.models as _models
+
+# Ensure ORM models are loaded so Base.metadata is populated for Alembic.
+assert _models.__name__
 
 config = context.config
 

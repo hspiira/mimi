@@ -3,7 +3,10 @@
 from fastapi import APIRouter
 
 from app.api.v1.endpoints import (
+    audit_log,
     auth,
+    budgets,
+    claims,
     delivery_notes,
     health,
     invoices,
@@ -44,4 +47,19 @@ api_router.include_router(
     payments.router,
     prefix="/payments",
     tags=["payments"],
+)
+api_router.include_router(
+    budgets.router,
+    prefix="/budgets",
+    tags=["budgets"],
+)
+api_router.include_router(
+    claims.router,
+    prefix="/claims",
+    tags=["claims"],
+)
+api_router.include_router(
+    audit_log.router,
+    prefix="/audit-log",
+    tags=["audit-log"],
 )

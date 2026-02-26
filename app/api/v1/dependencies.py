@@ -9,6 +9,17 @@ from typing import Annotated
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.application.use_cases.audit_log import (
+    ListAuditLogUseCase,
+    RecordAuditEventUseCase,
+)
+from app.application.use_cases.budget import (
+    CreateBudgetReservationUseCase,
+    CreateBudgetUseCase,
+    ListBudgetReservationsByBudgetUseCase,
+    ListBudgetsUseCase,
+)
+from app.application.use_cases.claim import CreateClaimUseCase, ListClaimsByLpoUseCase
 from app.application.use_cases.delivery_note import (
     CreateDeliveryNoteUseCase,
     ListDeliveryNotesByLpoUseCase,
@@ -35,6 +46,12 @@ from app.application.use_cases.quotation import (
 from app.application.use_cases.supplier import CreateSupplierUseCase, ListSuppliersUseCase
 from app.core.config import Settings, get_settings
 from app.infrastructure.persistence.database import get_db, get_db_transactional
+from app.infrastructure.persistence.repositories.audit_log_repo import AuditLogRepository
+from app.infrastructure.persistence.repositories.budget_repo import (
+    BudgetRepository,
+    BudgetReservationRepository,
+)
+from app.infrastructure.persistence.repositories.claim_repo import ClaimRepository
 from app.infrastructure.persistence.repositories.delivery_note_repo import (
     DeliveryNoteRepository,
 )
@@ -85,6 +102,22 @@ __all__ = [
     "get_payment_repository_transactional",
     "get_create_payment_use_case",
     "get_list_payments_by_invoice_use_case",
+    "get_budget_repository",
+    "get_budget_repository_transactional",
+    "get_budget_reservation_repository",
+    "get_budget_reservation_repository_transactional",
+    "get_create_budget_use_case",
+    "get_list_budgets_use_case",
+    "get_create_budget_reservation_use_case",
+    "get_list_budget_reservations_by_budget_use_case",
+    "get_claim_repository",
+    "get_claim_repository_transactional",
+    "get_create_claim_use_case",
+    "get_list_claims_by_lpo_use_case",
+    "get_audit_log_repository",
+    "get_audit_log_repository_transactional",
+    "get_record_audit_event_use_case",
+    "get_list_audit_log_use_case",
 ]
 
 
@@ -367,3 +400,133 @@ def get_list_payments_by_invoice_use_case(
 ) -> ListPaymentsByInvoiceUseCase:
     """List payments by invoice use case."""
     return ListPaymentsByInvoiceUseCase(repo)
+
+
+async def get_budget_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> BudgetRepository:
+    """Budget repository for read operations."""
+    return BudgetRepository(session)
+
+
+async def get_budget_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> BudgetRepository:
+    """Budget repository for write operations (same transaction)."""
+    return BudgetRepository(session)
+
+
+async def get_budget_reservation_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> BudgetReservationRepository:
+    """Budget reservation repository for read operations."""
+    return BudgetReservationRepository(session)
+
+
+async def get_budget_reservation_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> BudgetReservationRepository:
+    """Budget reservation repository for write operations (same transaction)."""
+    return BudgetReservationRepository(session)
+
+
+def get_create_budget_use_case(
+    repo: Annotated[
+        BudgetRepository,
+        Depends(get_budget_repository_transactional),
+    ],
+) -> CreateBudgetUseCase:
+    """Create budget use case (transactional)."""
+    return CreateBudgetUseCase(repo)
+
+
+def get_list_budgets_use_case(
+    repo: Annotated[BudgetRepository, Depends(get_budget_repository)],
+) -> ListBudgetsUseCase:
+    """List budgets use case."""
+    return ListBudgetsUseCase(repo)
+
+
+def get_create_budget_reservation_use_case(
+    reservation_repo: Annotated[
+        BudgetReservationRepository,
+        Depends(get_budget_reservation_repository_transactional),
+    ],
+    budget_repo: Annotated[BudgetRepository, Depends(get_budget_repository)],
+    lpo_repo: Annotated[LpoRepository, Depends(get_lpo_repository)],
+) -> CreateBudgetReservationUseCase:
+    """Create budget reservation use case (transactional)."""
+    return CreateBudgetReservationUseCase(reservation_repo, budget_repo, lpo_repo)
+
+
+def get_list_budget_reservations_by_budget_use_case(
+    repo: Annotated[
+        BudgetReservationRepository,
+        Depends(get_budget_reservation_repository),
+    ],
+) -> ListBudgetReservationsByBudgetUseCase:
+    """List budget reservations by budget use case."""
+    return ListBudgetReservationsByBudgetUseCase(repo)
+
+
+async def get_claim_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> ClaimRepository:
+    """Claim repository for read operations."""
+    return ClaimRepository(session)
+
+
+async def get_claim_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> ClaimRepository:
+    """Claim repository for write operations (same transaction)."""
+    return ClaimRepository(session)
+
+
+def get_create_claim_use_case(
+    claim_repo: Annotated[
+        ClaimRepository,
+        Depends(get_claim_repository_transactional),
+    ],
+    lpo_repo: Annotated[LpoRepository, Depends(get_lpo_repository)],
+) -> CreateClaimUseCase:
+    """Create claim use case (transactional)."""
+    return CreateClaimUseCase(claim_repo, lpo_repo)
+
+
+def get_list_claims_by_lpo_use_case(
+    repo: Annotated[ClaimRepository, Depends(get_claim_repository)],
+) -> ListClaimsByLpoUseCase:
+    """List claims by LPO use case."""
+    return ListClaimsByLpoUseCase(repo)
+
+
+async def get_audit_log_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> AuditLogRepository:
+    """Audit log repository for read operations."""
+    return AuditLogRepository(session)
+
+
+async def get_audit_log_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> AuditLogRepository:
+    """Audit log repository for write operations (same transaction)."""
+    return AuditLogRepository(session)
+
+
+def get_record_audit_event_use_case(
+    repo: Annotated[
+        AuditLogRepository,
+        Depends(get_audit_log_repository_transactional),
+    ],
+) -> RecordAuditEventUseCase:
+    """Record audit event use case (transactional)."""
+    return RecordAuditEventUseCase(repo)
+
+
+def get_list_audit_log_use_case(
+    repo: Annotated[AuditLogRepository, Depends(get_audit_log_repository)],
+) -> ListAuditLogUseCase:
+    """List audit log use case."""
+    return ListAuditLogUseCase(repo)

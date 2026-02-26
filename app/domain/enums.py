@@ -59,3 +59,17 @@ class PaymentStatus(str, Enum):
     """Payment status."""
 
     RECORDED = "recorded"
+
+
+class BudgetStatus(str, Enum):
+    """Budget pool status."""
+
+    ACTIVE = "active"
+    CLOSED = "closed"
+
+
+class ClaimStatus(str, Enum):
+    """Claim status (e.g. insurance-related)."""
+
+    OPEN = "open"
+    CLOSED = "closed"

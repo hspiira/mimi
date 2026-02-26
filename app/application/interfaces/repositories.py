@@ -4,6 +4,22 @@ from __future__ import annotations
 
 from typing import Protocol
 
+from app.application.dtos.audit_log import AuditLogEntry
+from app.application.dtos.budget import (
+    BudgetCreate,
+    BudgetReservationCreate,
+    BudgetReservationResult,
+    BudgetResult,
+)
+from app.application.dtos.claim import ClaimCreate, ClaimResult
+from app.application.dtos.audit_log import AuditLogEntry
+from app.application.dtos.budget import (
+    BudgetCreate,
+    BudgetReservationCreate,
+    BudgetReservationResult,
+    BudgetResult,
+)
+from app.application.dtos.claim import ClaimCreate, ClaimResult
 from app.application.dtos.delivery_note import DeliveryNoteCreate, DeliveryNoteResult
 from app.application.dtos.invoice import InvoiceCreate, InvoiceResult
 from app.application.dtos.lpo import LpoResult
@@ -155,4 +171,80 @@ class IPaymentRepository(Protocol):
 
     async def sum_amount_by_invoice_id(self, invoice_id: str) -> int:
         """Return total paid amount (minor units) for an invoice."""
+        ...
+
+
+class IBudgetRepository(Protocol):
+    """Protocol for budget repository."""
+
+    async def get_by_id(self, id: str) -> BudgetResult | None:
+        """Return budget by id or None."""
+        ...
+
+    async def list(self) -> list[BudgetResult]:
+        """Return all budgets."""
+        ...
+
+    async def create(self, data: BudgetCreate) -> BudgetResult:
+        """Create a budget."""
+        ...
+
+
+class IBudgetReservationRepository(Protocol):
+    """Protocol for budget reservation repository."""
+
+    async def get_by_id(self, id: str) -> BudgetReservationResult | None:
+        """Return reservation by id or None."""
+        ...
+
+    async def list_by_budget_id(self, budget_id: str) -> list[BudgetReservationResult]:
+        """Return all reservations for a budget."""
+        ...
+
+    async def create(self, data: BudgetReservationCreate) -> BudgetReservationResult:
+        """Create a budget reservation."""
+        ...
+
+    async def sum_amount_by_budget_id(self, budget_id: str) -> int:
+        """Return total reserved amount (minor units) for a budget."""
+        ...
+
+
+class IClaimRepository(Protocol):
+    """Protocol for claim repository."""
+
+    async def get_by_id(self, id: str) -> ClaimResult | None:
+        """Return claim by id or None."""
+        ...
+
+    async def list_by_lpo_id(self, lpo_id: str) -> list[ClaimResult]:
+        """Return all claims for an LPO."""
+        ...
+
+    async def create(self, data: ClaimCreate) -> ClaimResult:
+        """Create a claim."""
+        ...
+
+
+class IAuditLogRepository(Protocol):
+    """Protocol for audit log repository (append-only)."""
+
+    async def append(
+        self,
+        entity_type: str,
+        entity_id: str,
+        action: str,
+        actor: str,
+        details: dict | None = None,
+    ) -> AuditLogEntry:
+        """Append an audit log entry. Returns the created entry."""
+        ...
+
+    async def list_by_entity(
+        self,
+        entity_type: str | None = None,
+        entity_id: str | None = None,
+        limit: int = 100,
+    ) -> list[AuditLogEntry]:
+        """List audit entries, optionally filtered by entity. Most recent first."""
         ...

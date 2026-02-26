@@ -2,6 +2,10 @@
 
 from app.application.interfaces.lpo_number_generator import ILpoNumberGenerator
 from app.application.interfaces.repositories import (
+    IAuditLogRepository,
+    IBudgetRepository,
+    IBudgetReservationRepository,
+    IClaimRepository,
     IDeliveryNoteRepository,
     IInvoiceRepository,
     ILpoRepository,
@@ -12,6 +16,10 @@ from app.application.interfaces.repositories import (
 )
 
 __all__ = [
+    "IAuditLogRepository",
+    "IBudgetRepository",
+    "IBudgetReservationRepository",
+    "IClaimRepository",
     "IDeliveryNoteRepository",
     "IInvoiceRepository",
     "ILpoNumberGenerator",

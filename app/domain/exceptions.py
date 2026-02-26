@@ -51,3 +51,14 @@ class SqlNotConfiguredException(MimiException):
             "SERVICE_UNAVAILABLE",
         )
 
+
+class TransitionViolationException(MimiException):
+    """Raised when a status transition is not allowed."""
+
+    def __init__(self, message: str, from_status: str, to_status: str) -> None:
+        super().__init__(
+            message,
+            "TRANSITION_VIOLATION",
+            {"from_status": from_status, "to_status": to_status},
+        )
+

@@ -2,10 +2,21 @@
 
 from fastapi import APIRouter
 
-from app.api.v1.endpoints import auth, health, suppliers
+from app.api.v1.endpoints import auth, health, lpos, purchase_requests, quotations, suppliers
 
 api_router = APIRouter()
 
 api_router.include_router(health.router, prefix="/health", tags=["health"])
 api_router.include_router(auth.router, prefix="/auth", tags=["auth"])
 api_router.include_router(suppliers.router, prefix="/suppliers", tags=["suppliers"])
+api_router.include_router(
+    purchase_requests.router,
+    prefix="/purchase-requests",
+    tags=["purchase-requests"],
+)
+api_router.include_router(
+    quotations.router,
+    prefix="/quotations",
+    tags=["quotations"],
+)
+api_router.include_router(lpos.router, prefix="/lpos", tags=["lpos"])

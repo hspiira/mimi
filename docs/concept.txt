@@ -1,0 +1,178 @@
+Project Summary: LPO Tracking & Procurement Management Web App
+
+Description: An internal enterprise procurement and LPO lifecycle management system that digitizes quotation handling, approval workflows, LPO issuance, delivery tracking, invoice reconciliation, and payment tracking with full auditability and budget control.
+
+1. Context & Problem
+You currently use physical LPO books to raise purchase orders to suppliers.
+The process typically follows this flow:
+Quotation request
+Supplier issues quotation
+Internal approval (budget / claim / repair / replacement)
+LPO issued
+Supplier delivers goods/services
+Supporting documents received:
+Delivery Note
+Invoice
+Payment processing
+The workflow is manual, paper-based, and difficult to:
+Track end-to-end
+Audit historically
+Reconcile against budgets
+Monitor supplier performance
+Generate structured reports
+
+2. Core Objective
+Build a web-based LPO & procurement workflow system to digitize and control the full lifecycle:
+From quotation request → LPO issuance → delivery → invoice → payment → closure.
+This is an internal enterprise tool for work projects.
+
+3. High-Level Workflow (Target Model)
+Stage 1 — Request Initiation
+Staff submits Purchase Request
+Categorized as:
+Budgeted purchase
+Insurance claim
+Repair
+Replacement
+Operational expense
+
+Stage 2 — Quotation Management
+One or multiple suppliers invited
+Quotations uploaded & recorded
+Comparison view (price, lead time, terms)
+Approval decision recorded
+
+Stage 3 — Approval
+Multi-level approval (optional configurable)
+Budget validation
+Claim reference validation (if insurance-related)
+
+Stage 4 — LPO Issuance
+System-generated LPO number
+Linked to:
+Supplier
+Approved quotation
+Budget / claim reference
+Printable / PDF export
+
+Stage 5 — Delivery Tracking
+Delivery note upload
+Partial deliveries supported
+Delivery status:
+Pending
+Partially Delivered
+Fully Delivered
+
+Stage 6 — Invoice Processing
+Invoice upload
+Invoice vs LPO reconciliation
+Variance detection
+
+Stage 7 — Payment & Closure
+Payment record entry
+Payment status tracking
+Close transaction
+
+4. Core Entities
+Primary Entities
+Users
+Departments
+Suppliers
+Purchase Requests
+Quotations
+LPOs
+Delivery Notes
+Invoices
+Payments
+Budgets
+Claims (optional integration)
+Supporting Entities
+Approval Logs
+Audit Logs
+Status History
+Attachments
+Categories / Tags
+
+5. Key Features
+1. End-to-End Traceability
+Each LPO must show:
+Original request
+Selected quotation
+Approvals
+Delivery history
+Invoice(s)
+Payment(s)
+
+2. Budget Control
+Track budget allocation
+Prevent over-commitment
+Report actual vs planned spend
+
+3. Claims Integration (Important)
+Some purchases are triggered by:
+Insurance claims
+Repairs from insured events
+The system must:
+Link LPO to claim ID
+Track claim utilization
+
+4. Reporting & Dashboards
+Monthly spend
+Supplier spend breakdown
+Outstanding LPOs
+Unpaid invoices
+Delivery delays
+Budget utilization
+
+5. Auditability
+Full audit trail
+Who approved what
+Timestamped actions
+Immutable historical records
+
+6. Non-Functional Requirements
+Role-based access control
+Structured approval hierarchy
+Document uploads
+Searchable records
+Exportable reports
+Unique, structured LPO numbering format
+Clean enterprise UI
+Multi-status workflow engine
+
+7. UI Structure Direction (High-Level)
+Likely sidebar modules:
+Dashboard
+Purchase Requests
+Quotations
+LPOs
+Deliveries
+Invoices
+Payments
+Suppliers
+Budgets
+Claims
+Reports
+Audit Logs
+Settings
+
+8. Strategic Value
+This system will:
+Replace manual LPO books
+Reduce fraud risk
+Improve procurement transparency
+Improve financial reporting accuracy
+Support internal audits
+Improve supplier accountability
+Provide structured procurement analytics
+
+9. Architectural Direction (Implied)
+Based on your other systems:
+Web-based enterprise app
+Structured domain modeling
+Strong workflow engine
+Possibly:
+Clean architecture
+DDD approach
+Event logging
+Status-driven lifecycle

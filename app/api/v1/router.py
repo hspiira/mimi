@@ -21,6 +21,7 @@ from app.api.v1.endpoints import (
     quotations,
     suppliers,
     tag_schemes,
+    vendors,
 )
 
 api_router = APIRouter()
@@ -44,6 +45,7 @@ api_router.include_router(
     tag_schemes.router, prefix="/tag-schemes", tags=["tag-schemes"]
 )
 api_router.include_router(assets.router, prefix="/assets", tags=["assets"])
+api_router.include_router(vendors.router, prefix="/vendors", tags=["vendors"])
 api_router.include_router(
     purchase_requests.router,
     prefix="/purchase-requests",

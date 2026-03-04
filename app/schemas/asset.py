@@ -1,8 +1,72 @@
 """Request/response schemas for asset API."""
 
-from datetime import datetime
+from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, Field
+
+
+class AssetDepreciationScheduleResponse(BaseModel):
+    """Response for a single depreciation schedule entry."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    asset_id: str
+    period_start: date
+    period_end: date
+    opening_book_value: float
+    depreciation_amount: float
+    closing_book_value: float
+    currency: str
+    method: str
+    useful_life_years: float | None
+    posted_to_gl: bool
+    gl_journal_ref: str | None
+    created_at: datetime
+    created_by: str | None
+
+
+class AssetValuationHistoryResponse(BaseModel):
+    """Response for a single valuation history entry."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    asset_id: str
+    as_at_date: date
+    book_value_amount: float
+    currency: str
+    valuation_type: str
+    reason: str | None
+    created_at: datetime
+    created_by: str | None
+
+
+class AssetDepreciationScheduleCreateRequest(BaseModel):
+    """Request body for creating a depreciation schedule row."""
+
+    period_start: date
+    period_end: date
+    opening_book_value: float = Field(..., ge=0)
+    depreciation_amount: float = Field(..., ge=0)
+    closing_book_value: float = Field(..., ge=0)
+    currency: str = Field(..., min_length=1, max_length=3)
+    method: str = Field(..., max_length=32)
+    useful_life_years: float | None = Field(None, ge=0)
+    posted_to_gl: bool = False
+    gl_journal_ref: str | None = Field(None, max_length=128)
+    created_by: str | None = Field(None, max_length=255)
+
+
+class AssetValuationHistoryCreateRequest(BaseModel):
+    """Request body for creating a valuation history entry."""
+
+    as_at_date: date
+    book_value_amount: float = Field(..., ge=0)
+    currency: str = Field(..., min_length=1, max_length=3)
+    valuation_type: str = Field(..., max_length=32)
+    reason: str | None = None
+    created_by: str | None = Field(None, max_length=255)
 
 
 class AssetStatusHistoryResponse(BaseModel):

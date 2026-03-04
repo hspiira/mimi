@@ -1,7 +1,42 @@
 """DTOs for asset use cases."""
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
+
+
+@dataclass(frozen=True)
+class AssetDepreciationScheduleResult:
+    """Single depreciation schedule entry."""
+
+    id: str
+    asset_id: str
+    period_start: date
+    period_end: date
+    opening_book_value: float
+    depreciation_amount: float
+    closing_book_value: float
+    currency: str
+    method: str
+    useful_life_years: float | None
+    posted_to_gl: bool
+    gl_journal_ref: str | None
+    created_at: datetime
+    created_by: str | None
+
+
+@dataclass(frozen=True)
+class AssetValuationHistoryResult:
+    """Single valuation history entry."""
+
+    id: str
+    asset_id: str
+    as_at_date: date
+    book_value_amount: float
+    currency: str
+    valuation_type: str
+    reason: str | None
+    created_at: datetime
+    created_by: str | None
 
 
 @dataclass(frozen=True)
@@ -153,3 +188,34 @@ class AssetUpdate:
     parent_asset_id: str | None = None
     is_component: bool | None = None
     notes: str | None = None
+
+
+@dataclass(frozen=True)
+class AssetDepreciationScheduleCreate:
+    """Input for creating a depreciation schedule row."""
+
+    asset_id: str
+    period_start: date
+    period_end: date
+    opening_book_value: float
+    depreciation_amount: float
+    closing_book_value: float
+    currency: str
+    method: str
+    useful_life_years: float | None = None
+    posted_to_gl: bool = False
+    gl_journal_ref: str | None = None
+    created_by: str | None = None
+
+
+@dataclass(frozen=True)
+class AssetValuationHistoryCreate:
+    """Input for creating a valuation history entry."""
+
+    asset_id: str
+    as_at_date: date
+    book_value_amount: float
+    currency: str
+    valuation_type: str
+    reason: str | None = None
+    created_by: str | None = None

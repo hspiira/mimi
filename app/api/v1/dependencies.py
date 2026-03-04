@@ -80,11 +80,20 @@ from app.application.use_cases.tag_scheme import (
     UpdateTagSchemeUseCase,
 )
 from app.application.use_cases.asset import (
+    CreateAssetDepreciationScheduleUseCase,
     CreateAssetUseCase,
+    CreateAssetValuationHistoryUseCase,
     ListAssetAssignmentHistoryUseCase,
+    ListAssetDepreciationScheduleUseCase,
     ListAssetStatusHistoryUseCase,
+    ListAssetValuationHistoryUseCase,
     ListAssetsUseCase,
     UpdateAssetUseCase,
+)
+from app.application.use_cases.vendor import (
+    CreateVendorUseCase,
+    ListVendorsUseCase,
+    UpdateVendorUseCase,
 )
 from app.core.config import Settings, get_settings
 from app.infrastructure.auth import AzureOAuthClient, PasswordHasher, SessionStore
@@ -123,6 +132,7 @@ from app.infrastructure.persistence.repositories.tag_scheme_repo import (
     TagSchemeRepository,
 )
 from app.infrastructure.persistence.repositories.asset_repo import AssetRepository
+from app.infrastructure.persistence.repositories.vendor_repo import VendorRepository
 from app.infrastructure.persistence.repositories.user_repo import UserRepository
 from app.infrastructure.persistence.services.lpo_number_generator import (
     LpoNumberGenerator,
@@ -436,6 +446,62 @@ def get_list_asset_assignment_history_use_case(
     repo: Annotated[AssetRepository, Depends(get_asset_repository)],
 ) -> ListAssetAssignmentHistoryUseCase:
     return ListAssetAssignmentHistoryUseCase(repo)
+
+
+def get_list_asset_depreciation_schedule_use_case(
+    repo: Annotated[AssetRepository, Depends(get_asset_repository)],
+) -> ListAssetDepreciationScheduleUseCase:
+    return ListAssetDepreciationScheduleUseCase(repo)
+
+
+def get_list_asset_valuation_history_use_case(
+    repo: Annotated[AssetRepository, Depends(get_asset_repository)],
+) -> ListAssetValuationHistoryUseCase:
+    return ListAssetValuationHistoryUseCase(repo)
+
+
+def get_create_asset_depreciation_schedule_use_case(
+    repo: Annotated[AssetRepository, Depends(get_asset_repository_transactional)],
+) -> CreateAssetDepreciationScheduleUseCase:
+    return CreateAssetDepreciationScheduleUseCase(repo)
+
+
+def get_create_asset_valuation_history_use_case(
+    repo: Annotated[AssetRepository, Depends(get_asset_repository_transactional)],
+) -> CreateAssetValuationHistoryUseCase:
+    return CreateAssetValuationHistoryUseCase(repo)
+
+
+async def get_vendor_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> VendorRepository:
+    """Vendor repository for read operations."""
+    return VendorRepository(session)
+
+
+async def get_vendor_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> VendorRepository:
+    """Vendor repository for write operations."""
+    return VendorRepository(session)
+
+
+def get_create_vendor_use_case(
+    repo: Annotated[VendorRepository, Depends(get_vendor_repository_transactional)],
+) -> CreateVendorUseCase:
+    return CreateVendorUseCase(repo)
+
+
+def get_list_vendors_use_case(
+    repo: Annotated[VendorRepository, Depends(get_vendor_repository)],
+) -> ListVendorsUseCase:
+    return ListVendorsUseCase(repo)
+
+
+def get_update_vendor_use_case(
+    repo: Annotated[VendorRepository, Depends(get_vendor_repository_transactional)],
+) -> UpdateVendorUseCase:
+    return UpdateVendorUseCase(repo)
 
 
 async def get_purchase_request_repository(

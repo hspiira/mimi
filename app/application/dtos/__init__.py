@@ -3,9 +3,13 @@
 from app.application.dtos.asset import (
     AssetAssignmentHistoryResult,
     AssetCreate,
+    AssetDepreciationScheduleCreate,
+    AssetDepreciationScheduleResult,
     AssetResult,
     AssetStatusHistoryResult,
     AssetUpdate,
+    AssetValuationHistoryCreate,
+    AssetValuationHistoryResult,
 )
 from app.application.dtos.asset_category import (
     AssetCategoryCreate,
@@ -47,11 +51,22 @@ from app.application.dtos.supplier import (
     SupplierUpdate,
 )
 from app.application.dtos.user import UserResult
+from app.application.dtos.vendor import (
+    VendorCreate,
+    VendorResult,
+    VendorUpdate,
+)
 
 __all__ = [
     "AssetAssignmentHistoryResult",
     "AssetCreate",
+    "AssetDepreciationScheduleCreate",
+    "AssetDepreciationScheduleResult",
     "AssetResult",
+    "AssetStatusHistoryResult",
+    "AssetUpdate",
+    "AssetValuationHistoryCreate",
+    "AssetValuationHistoryResult",
     "AssetStatusHistoryResult",
     "AssetUpdate",
     "AssetCategoryCreate",
@@ -90,4 +105,7 @@ __all__ = [
     "TagSchemeResult",
     "TagSchemeUpdate",
     "UserResult",
+    "VendorCreate",
+    "VendorResult",
+    "VendorUpdate",
 ]

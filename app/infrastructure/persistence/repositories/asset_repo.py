@@ -10,16 +10,26 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.application.dtos.asset import (
     AssetAssignmentHistoryResult,
     AssetCreate,
+    AssetDepreciationScheduleCreate,
+    AssetDepreciationScheduleResult,
     AssetResult,
     AssetStatusHistoryResult,
     AssetUpdate,
+    AssetValuationHistoryCreate,
+    AssetValuationHistoryResult,
 )
 from app.infrastructure.persistence.models.asset import Asset
 from app.infrastructure.persistence.models.asset_assignment_history import (
     AssetAssignmentHistory,
 )
+from app.infrastructure.persistence.models.asset_depreciation_schedule import (
+    AssetDepreciationSchedule,
+)
 from app.infrastructure.persistence.models.asset_status_history import (
     AssetStatusHistory,
+)
+from app.infrastructure.persistence.models.asset_valuation_history import (
+    AssetValuationHistory,
 )
 
 
@@ -96,6 +106,39 @@ def _to_assignment_result(h: AssetAssignmentHistory) -> AssetAssignmentHistoryRe
         unassigned_at=h.unassigned_at,
         assigned_by=h.assigned_by,
         notes=h.notes,
+    )
+
+
+def _to_depreciation_result(d: AssetDepreciationSchedule) -> AssetDepreciationScheduleResult:
+    return AssetDepreciationScheduleResult(
+        id=d.id,
+        asset_id=d.asset_id,
+        period_start=d.period_start,
+        period_end=d.period_end,
+        opening_book_value=float(d.opening_book_value),
+        depreciation_amount=float(d.depreciation_amount),
+        closing_book_value=float(d.closing_book_value),
+        currency=d.currency,
+        method=d.method,
+        useful_life_years=float(d.useful_life_years) if d.useful_life_years is not None else None,
+        posted_to_gl=d.posted_to_gl,
+        gl_journal_ref=d.gl_journal_ref,
+        created_at=d.created_at,
+        created_by=d.created_by,
+    )
+
+
+def _to_valuation_result(v: AssetValuationHistory) -> AssetValuationHistoryResult:
+    return AssetValuationHistoryResult(
+        id=v.id,
+        asset_id=v.asset_id,
+        as_at_date=v.as_at_date,
+        book_value_amount=float(v.book_value_amount),
+        currency=v.currency,
+        valuation_type=v.valuation_type,
+        reason=v.reason,
+        created_at=v.created_at,
+        created_by=v.created_by,
     )
 
 
@@ -248,3 +291,60 @@ class AssetRepository:
             .order_by(AssetAssignmentHistory.assigned_at.desc())
         )
         return [_to_assignment_result(h) for h in result.scalars().all()]
+
+    async def list_depreciation_schedule(
+        self, asset_id: str
+    ) -> list[AssetDepreciationScheduleResult]:
+        result = await self._session.execute(
+            select(AssetDepreciationSchedule)
+            .where(AssetDepreciationSchedule.asset_id == asset_id)
+            .order_by(AssetDepreciationSchedule.period_start.desc())
+        )
+        return [_to_depreciation_result(d) for d in result.scalars().all()]
+
+    async def list_valuation_history(
+        self, asset_id: str
+    ) -> list[AssetValuationHistoryResult]:
+        result = await self._session.execute(
+            select(AssetValuationHistory)
+            .where(AssetValuationHistory.asset_id == asset_id)
+            .order_by(AssetValuationHistory.as_at_date.desc())
+        )
+        return [_to_valuation_result(v) for v in result.scalars().all()]
+
+    async def create_depreciation_schedule(
+        self, data: AssetDepreciationScheduleCreate
+    ) -> AssetDepreciationScheduleResult:
+        row = AssetDepreciationSchedule(
+            asset_id=data.asset_id,
+            period_start=data.period_start,
+            period_end=data.period_end,
+            opening_book_value=data.opening_book_value,
+            depreciation_amount=data.depreciation_amount,
+            closing_book_value=data.closing_book_value,
+            currency=data.currency,
+            method=data.method,
+            useful_life_years=data.useful_life_years,
+            posted_to_gl=data.posted_to_gl,
+            gl_journal_ref=data.gl_journal_ref,
+            created_by=data.created_by,
+        )
+        self._session.add(row)
+        await self._session.flush()
+        return _to_depreciation_result(row)
+
+    async def create_valuation_history(
+        self, data: AssetValuationHistoryCreate
+    ) -> AssetValuationHistoryResult:
+        row = AssetValuationHistory(
+            asset_id=data.asset_id,
+            as_at_date=data.as_at_date,
+            book_value_amount=data.book_value_amount,
+            currency=data.currency,
+            valuation_type=data.valuation_type,
+            reason=data.reason,
+            created_by=data.created_by,
+        )
+        self._session.add(row)
+        await self._session.flush()
+        return _to_valuation_result(row)

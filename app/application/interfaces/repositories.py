@@ -8,9 +8,13 @@ from typing import Protocol
 from app.application.dtos.asset import (
     AssetAssignmentHistoryResult,
     AssetCreate,
+    AssetDepreciationScheduleCreate,
+    AssetDepreciationScheduleResult,
     AssetResult,
     AssetStatusHistoryResult,
     AssetUpdate,
+    AssetValuationHistoryCreate,
+    AssetValuationHistoryResult,
 )
 from app.application.dtos.asset_category import (
     AssetCategoryCreate,
@@ -49,6 +53,26 @@ from app.application.dtos.supplier import (
     SupplierUpdate,
 )
 from app.application.dtos.user import UserLoginData, UserResult
+from app.application.dtos.vendor import VendorCreate, VendorResult, VendorUpdate
+from app.application.dtos.fault_report import (
+    FaultReportCreate,
+    FaultReportResult,
+    FaultReportUpdate,
+)
+from app.application.dtos.repair_order import (
+    RepairOrderCreate,
+    RepairOrderResult,
+    RepairOrderStatusHistoryResult,
+    RepairOrderUpdate,
+    RepairSparePartUsageCreate,
+    RepairSparePartUsageResult,
+)
+from app.application.dtos.spare_part import (
+    SparePartCreate,
+    SparePartResult,
+    SparePartUpdate,
+)
+from app.application.dtos.warranty import WarrantyCreate, WarrantyResult, WarrantyUpdate
 from app.domain.entities.budget import Budget as BudgetEntity
 from app.domain.entities.claim import Claim as ClaimEntity
 from app.domain.entities.invoice import Invoice as InvoiceEntity
@@ -438,6 +462,98 @@ class IAssetRepository(Protocol):
     async def list_assignment_history(
         self, asset_id: str
     ) -> list[AssetAssignmentHistoryResult]:
+        ...
+
+    async def list_depreciation_schedule(
+        self, asset_id: str
+    ) -> list[AssetDepreciationScheduleResult]:
+        ...
+
+    async def list_valuation_history(
+        self, asset_id: str
+    ) -> list[AssetValuationHistoryResult]:
+        ...
+
+    async def create_depreciation_schedule(
+        self, data: AssetDepreciationScheduleCreate
+    ) -> AssetDepreciationScheduleResult:
+        ...
+
+    async def create_valuation_history(
+        self, data: AssetValuationHistoryCreate
+    ) -> AssetValuationHistoryResult:
+        ...
+
+
+class ISparePartRepository(Protocol):
+    async def get_by_id(self, id: str) -> SparePartResult | None:
+        ...
+    async def list(self) -> list[SparePartResult]:
+        ...
+    async def create(self, data: SparePartCreate) -> SparePartResult:
+        ...
+    async def update(self, id: str, data: SparePartUpdate) -> SparePartResult | None:
+        ...
+
+
+class IFaultReportRepository(Protocol):
+    async def get_by_id(self, id: str) -> FaultReportResult | None:
+        ...
+    async def list(self, asset_id: str | None = None) -> list[FaultReportResult]:
+        ...
+    async def create(self, data: FaultReportCreate) -> FaultReportResult:
+        ...
+    async def update(self, id: str, data: FaultReportUpdate) -> FaultReportResult | None:
+        ...
+
+
+class IRepairOrderRepository(Protocol):
+    async def get_by_id(self, id: str) -> RepairOrderResult | None:
+        ...
+    async def list(self, asset_id: str | None = None) -> list[RepairOrderResult]:
+        ...
+    async def create(self, data: RepairOrderCreate) -> RepairOrderResult:
+        ...
+    async def update(self, id: str, data: RepairOrderUpdate) -> RepairOrderResult | None:
+        ...
+    async def list_status_history(
+        self, repair_order_id: str
+    ) -> list[RepairOrderStatusHistoryResult]:
+        ...
+    async def list_spare_part_usage(
+        self, repair_order_id: str
+    ) -> list[RepairSparePartUsageResult]:
+        ...
+    async def create_spare_part_usage(
+        self, data: RepairSparePartUsageCreate
+    ) -> RepairSparePartUsageResult:
+        ...
+
+
+class IWarrantyRepository(Protocol):
+    async def get_by_id(self, id: str) -> WarrantyResult | None:
+        ...
+    async def list(self, asset_id: str | None = None) -> list[WarrantyResult]:
+        ...
+    async def create(self, data: WarrantyCreate) -> WarrantyResult:
+        ...
+    async def update(self, id: str, data: WarrantyUpdate) -> WarrantyResult | None:
+        ...
+
+
+class IVendorRepository(Protocol):
+    """Protocol for vendor repository."""
+
+    async def get_by_id(self, id: str) -> VendorResult | None:
+        ...
+
+    async def list(self) -> list[VendorResult]:
+        ...
+
+    async def create(self, data: VendorCreate) -> VendorResult:
+        ...
+
+    async def update(self, id: str, data: VendorUpdate) -> VendorResult | None:
         ...
 
 

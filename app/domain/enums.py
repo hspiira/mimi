@@ -289,6 +289,181 @@ CLAIM_STATUS_TRANSITIONS: dict[ClaimStatus, set[ClaimStatus]] = {
 
 
 # ---------------------------------------------------------------------------
+# Repair (Enterprise Asset Governance)
+# ---------------------------------------------------------------------------
+
+
+class RepairStatus(str, Enum):
+    """Repair order lifecycle. See ENTERPRISE_ASSET_GOVERNANCE_DATA_MODEL.md."""
+
+    DRAFT = "draft"
+    REQUESTED = "requested"
+    APPROVED = "approved"
+    IN_PROGRESS = "in_progress"
+    AWAITING_PARTS = "awaiting_parts"
+    AWAITING_VENDOR = "awaiting_vendor"
+    COMPLETED = "completed"
+    DEFERRED = "deferred"
+    FAILED = "failed"
+
+
+class FaultReportStatus(str, Enum):
+    """Fault report lifecycle."""
+
+    DRAFT = "draft"
+    LOGGED = "logged"
+    IN_REPAIR = "in_repair"
+    RESOLVED = "resolved"
+    CLOSED = "closed"
+    CANCELLED = "cancelled"
+
+
+class FaultType(str, Enum):
+    """Type of fault."""
+
+    HARDWARE = "hardware"
+    SOFTWARE = "software"
+    USER_ERROR = "user_error"
+    ENVIRONMENT = "environment"
+    OTHER = "other"
+
+
+class Severity(str, Enum):
+    """Fault/incident severity."""
+
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+    CRITICAL = "critical"
+
+
+class RepairType(str, Enum):
+    """Type of repair."""
+
+    INTERNAL = "internal"
+    VENDOR = "vendor"
+    WARRANTY = "warranty"
+
+
+class SparePartMovementType(str, Enum):
+    """Spare part movement type."""
+
+    IN = "in"
+    OUT = "out"
+    TRANSFER = "transfer"
+    ADJUSTMENT = "adjustment"
+
+
+# ---------------------------------------------------------------------------
+# Insurance (Enterprise Asset Governance)
+# ---------------------------------------------------------------------------
+
+
+class InsuranceClaimStatus(str, Enum):
+    """Insurance claim lifecycle. Doc ClaimStatus."""
+
+    DRAFT = "draft"
+    SUBMITTED = "submitted"
+    UNDER_REVIEW = "under_review"
+    APPROVED = "approved"
+    PARTIALLY_PAID = "partially_paid"
+    PAID = "paid"
+    REJECTED = "rejected"
+    WITHDRAWN = "withdrawn"
+    CLOSED = "closed"
+
+
+# ---------------------------------------------------------------------------
+# Procurement (Enterprise Asset Governance)
+# ---------------------------------------------------------------------------
+
+
+class ProcurementStatus(str, Enum):
+    """Procurement lifecycle (PR, PO, receipt, invoice, payment)."""
+
+    DRAFT = "draft"
+    PENDING_APPROVAL = "pending_approval"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    SENT_TO_VENDOR = "sent_to_vendor"
+    ACKNOWLEDGED = "acknowledged"
+    PARTIALLY_RECEIVED = "partially_received"
+    RECEIVED = "received"
+    INVOICED = "invoiced"
+    PARTIALLY_PAID = "partially_paid"
+    PAID = "paid"
+    CLOSED = "closed"
+    CANCELLED = "cancelled"
+
+
+class ApprovalStatus(str, Enum):
+    """Approval step status."""
+
+    PENDING = "pending"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    DELEGATED = "delegated"
+    EXPIRED = "expired"
+    WITHDRAWN = "withdrawn"
+
+
+# ---------------------------------------------------------------------------
+# Warranty & SLA
+# ---------------------------------------------------------------------------
+
+
+class WarrantyStatus(str, Enum):
+    """Warranty status."""
+
+    ACTIVE = "active"
+    EXPIRED = "expired"
+    VOIDED = "voided"
+    CLAIMED = "claimed"
+    NOT_APPLICABLE = "not_applicable"
+
+
+class SLAStatus(str, Enum):
+    """SLA instance status."""
+
+    PENDING = "pending"
+    MET = "met"
+    BREACHED = "breached"
+    WARNING = "warning"
+    PAUSED = "paused"
+    CANCELLED = "cancelled"
+
+
+# ---------------------------------------------------------------------------
+# Asset valuation & depreciation
+# ---------------------------------------------------------------------------
+
+
+class ValuationType(str, Enum):
+    """Asset valuation type (AssetValuationHistory)."""
+
+    BOOK = "book"
+    FAIR_VALUE = "fair_value"
+    IMPAIRMENT = "impairment"
+
+
+class DepreciationMethod(str, Enum):
+    """Depreciation method."""
+
+    STRAIGHT_LINE = "straight_line"
+    DECLINING_BALANCE = "declining_balance"
+
+
+class VendorType(str, Enum):
+    """Vendor type (doc 1.4)."""
+
+    SUPPLIER = "supplier"
+    REPAIR = "repair"
+    MAINTENANCE = "maintenance"
+    INSURER = "insurer"
+    OTHER = "other"
+
+
+# ---------------------------------------------------------------------------
 # Transition helpers (generic)
 # ---------------------------------------------------------------------------
 
@@ -340,6 +515,20 @@ __all__ = [
     "BUDGET_STATUS_TRANSITIONS",
     "ClaimStatus",
     "CLAIM_STATUS_TRANSITIONS",
+    "RepairStatus",
+    "FaultReportStatus",
+    "FaultType",
+    "Severity",
+    "RepairType",
+    "SparePartMovementType",
+    "InsuranceClaimStatus",
+    "ProcurementStatus",
+    "ApprovalStatus",
+    "WarrantyStatus",
+    "SLAStatus",
+    "ValuationType",
+    "DepreciationMethod",
+    "VendorType",
     "can_transition",
     "get_valid_transitions",
     "is_terminal",

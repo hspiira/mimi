@@ -1,22 +1,22 @@
-"""LPO number generator. Single source of truth for format and sequence."""
-
-from datetime import datetime
+"""LPO number generator. Sequence in DB; format from domain LpoNumber."""
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.domain.value_objects.lpo_number import LpoNumber
 from app.infrastructure.persistence.models.lpo import LpoSequence
+from app.shared.utils.datetime import utc_now
 
 
 class LpoNumberGenerator:
-    """Generates unique LPO numbers: LPO-YYYY-NNNNN (e.g. LPO-2026-00001)."""
+    """Generates unique LPO numbers. Format defined by LpoNumber in domain."""
 
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
     async def generate(self) -> str:
         """Generate next LPO number for current year. Uses row lock for sequence."""
-        year = datetime.utcnow().year
+        year = utc_now().year
         result = await self._session.execute(
             select(LpoSequence).where(LpoSequence.year == year).with_for_update()
         )
@@ -28,4 +28,4 @@ class LpoNumberGenerator:
         n = row.next_value
         row.next_value = n + 1
         await self._session.flush()
-        return f"LPO-{year}-{n:05d}"
+        return str(LpoNumber.format(year, n))

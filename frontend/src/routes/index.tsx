@@ -76,7 +76,7 @@ function Home() {
           </div>
 
 
-            <img src="/hero.png" alt="Mimi" className="w-1/2" />
+            <img src="/hero.gif" alt="Mimi" className="w-1/2" />
         </div>
       </main>
     </div>

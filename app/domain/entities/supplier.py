@@ -1,11 +1,18 @@
-"""Supplier domain concept (optional; DTOs used at application boundary)."""
+"""Supplier domain entity. Identity and core attributes; no infrastructure."""
 
 from dataclasses import dataclass
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Supplier:
-    """Minimal supplier identity for domain use. No infra imports."""
+    """Supplier in the procurement pipeline.
+
+    Identity: id. Used when creating quotations and LPOs.
+    """
 
     id: str
     name: str
+
+    def __post_init__(self) -> None:
+        if not (self.name and self.name.strip()):
+            raise ValueError("Supplier name must be non-empty")

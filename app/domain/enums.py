@@ -1,18 +1,48 @@
-"""Domain enums. Single source of truth for status values."""
+"""Domain enums and status transition rules.
+
+Single source of truth for all status values and allowed state transitions.
+Use can_transition() / get_valid_transitions() in the application layer to
+enforce invariants; raise TransitionViolationException when invalid.
+"""
 
 from enum import Enum
+from typing import TypeVar
+
+# ---------------------------------------------------------------------------
+# Quotation
+# ---------------------------------------------------------------------------
 
 
 class QuotationStatus(str, Enum):
-    """Quotation status for a purchase request."""
+    """Quotation status for a purchase request.
+
+    Lifecycle: PENDING (received) → ACCEPTED or REJECTED.
+    """
 
     PENDING = "pending"
     ACCEPTED = "accepted"
     REJECTED = "rejected"
 
 
+QUOTATION_STATUS_TRANSITIONS: dict[QuotationStatus, set[QuotationStatus]] = {
+    QuotationStatus.PENDING: {QuotationStatus.ACCEPTED, QuotationStatus.REJECTED},
+    QuotationStatus.ACCEPTED: set(),
+    QuotationStatus.REJECTED: set(),
+}
+
+
+# ---------------------------------------------------------------------------
+# Purchase Request
+# ---------------------------------------------------------------------------
+
+
 class PurchaseRequestStatus(str, Enum):
-    """Purchase request lifecycle status. Transitions must be validated."""
+    """Purchase request lifecycle status.
+
+    Canonical flow:
+      DRAFT → SUBMITTED → QUOTATIONS_RECEIVED → APPROVED → LPO_ISSUED → CLOSED
+    Transitions must be validated in the application layer.
+    """
 
     DRAFT = "draft"
     SUBMITTED = "submitted"
@@ -23,18 +53,37 @@ class PurchaseRequestStatus(str, Enum):
 
 
 # Allowed status transitions: from_status -> set of valid to_status
-PURCHASE_REQUEST_TRANSITIONS: dict[PurchaseRequestStatus, set[PurchaseRequestStatus]] = {
+PURCHASE_REQUEST_TRANSITIONS: dict[
+    PurchaseRequestStatus, set[PurchaseRequestStatus]
+] = {
     PurchaseRequestStatus.DRAFT: {PurchaseRequestStatus.SUBMITTED},
-    PurchaseRequestStatus.SUBMITTED: {PurchaseRequestStatus.QUOTATIONS_RECEIVED, PurchaseRequestStatus.DRAFT},
-    PurchaseRequestStatus.QUOTATIONS_RECEIVED: {PurchaseRequestStatus.APPROVED, PurchaseRequestStatus.SUBMITTED},
-    PurchaseRequestStatus.APPROVED: {PurchaseRequestStatus.LPO_ISSUED, PurchaseRequestStatus.QUOTATIONS_RECEIVED},
+    PurchaseRequestStatus.SUBMITTED: {
+        PurchaseRequestStatus.QUOTATIONS_RECEIVED,
+        PurchaseRequestStatus.DRAFT,
+    },
+    PurchaseRequestStatus.QUOTATIONS_RECEIVED: {
+        PurchaseRequestStatus.APPROVED,
+        PurchaseRequestStatus.SUBMITTED,
+    },
+    PurchaseRequestStatus.APPROVED: {
+        PurchaseRequestStatus.LPO_ISSUED,
+        PurchaseRequestStatus.QUOTATIONS_RECEIVED,
+    },
     PurchaseRequestStatus.LPO_ISSUED: {PurchaseRequestStatus.CLOSED},
     PurchaseRequestStatus.CLOSED: set(),
 }
 
 
+# ---------------------------------------------------------------------------
+# LPO
+# ---------------------------------------------------------------------------
+
+
 class LpoStatus(str, Enum):
-    """LPO lifecycle status."""
+    """LPO lifecycle status.
+
+    Flow: ISSUED → PARTIALLY_DELIVERED (optional) → FULLY_DELIVERED → CLOSED.
+    """
 
     ISSUED = "issued"
     PARTIALLY_DELIVERED = "partially_delivered"
@@ -42,23 +91,74 @@ class LpoStatus(str, Enum):
     CLOSED = "closed"
 
 
+LPO_STATUS_TRANSITIONS: dict[LpoStatus, set[LpoStatus]] = {
+    LpoStatus.ISSUED: {
+        LpoStatus.PARTIALLY_DELIVERED,
+        LpoStatus.FULLY_DELIVERED,
+    },
+    LpoStatus.PARTIALLY_DELIVERED: {
+        LpoStatus.PARTIALLY_DELIVERED,  # further partial deliveries
+        LpoStatus.FULLY_DELIVERED,
+        LpoStatus.CLOSED,
+    },
+    LpoStatus.FULLY_DELIVERED: {LpoStatus.CLOSED},
+    LpoStatus.CLOSED: set(),
+}
+
+
+# ---------------------------------------------------------------------------
+# Delivery Note
+# ---------------------------------------------------------------------------
+
+
 class DeliveryNoteStatus(str, Enum):
-    """Delivery note status."""
+    """Delivery note status.
+
+    Single recording state; partial vs full is reflected by quantities, not status.
+    """
 
     RECORDED = "recorded"
 
 
+# ---------------------------------------------------------------------------
+# Invoice
+# ---------------------------------------------------------------------------
+
+
 class InvoiceStatus(str, Enum):
-    """Invoice status."""
+    """Invoice status.
+
+    RECORDED: invoice created (partial invoicing allowed).
+    PAID: fully paid (or treated as such for reporting).
+    """
 
     RECORDED = "recorded"
     PAID = "paid"
 
 
+INVOICE_STATUS_TRANSITIONS: dict[InvoiceStatus, set[InvoiceStatus]] = {
+    InvoiceStatus.RECORDED: {InvoiceStatus.RECORDED, InvoiceStatus.PAID},
+    InvoiceStatus.PAID: set(),
+}
+
+
+# ---------------------------------------------------------------------------
+# Payment
+# ---------------------------------------------------------------------------
+
+
 class PaymentStatus(str, Enum):
-    """Payment status."""
+    """Payment status.
+
+    Single state: RECORDED. Partial payments are separate Payment records.
+    """
 
     RECORDED = "recorded"
+
+
+# ---------------------------------------------------------------------------
+# Budget
+# ---------------------------------------------------------------------------
 
 
 class BudgetStatus(str, Enum):
@@ -68,8 +168,76 @@ class BudgetStatus(str, Enum):
     CLOSED = "closed"
 
 
+BUDGET_STATUS_TRANSITIONS: dict[BudgetStatus, set[BudgetStatus]] = {
+    BudgetStatus.ACTIVE: {BudgetStatus.CLOSED},
+    BudgetStatus.CLOSED: set(),
+}
+
+
+# ---------------------------------------------------------------------------
+# Claim
+# ---------------------------------------------------------------------------
+
+
 class ClaimStatus(str, Enum):
     """Claim status (e.g. insurance-related)."""
 
     OPEN = "open"
     CLOSED = "closed"
+
+
+CLAIM_STATUS_TRANSITIONS: dict[ClaimStatus, set[ClaimStatus]] = {
+    ClaimStatus.OPEN: {ClaimStatus.CLOSED},
+    ClaimStatus.CLOSED: set(),
+}
+
+
+# ---------------------------------------------------------------------------
+# Transition helpers (generic)
+# ---------------------------------------------------------------------------
+
+StatusT = TypeVar("StatusT", bound=Enum)
+
+
+def can_transition(
+    from_status: StatusT,
+    to_status: StatusT,
+    transitions: dict[StatusT, set[StatusT]],
+) -> bool:
+    """Return True if transition from_status -> to_status is allowed."""
+    allowed = transitions.get(from_status, set())
+    return to_status in allowed
+
+
+def get_valid_transitions(
+    status: StatusT,
+    transitions: dict[StatusT, set[StatusT]],
+) -> set[StatusT]:
+    """Return the set of statuses that are valid targets from the given status."""
+    return set(transitions.get(status, set()))
+
+
+def is_terminal(status: StatusT, transitions: dict[StatusT, set[StatusT]]) -> bool:
+    """Return True if no further transitions are allowed from this status."""
+    return len(transitions.get(status, set())) == 0
+
+
+__all__ = [
+    "QuotationStatus",
+    "QUOTATION_STATUS_TRANSITIONS",
+    "PurchaseRequestStatus",
+    "PURCHASE_REQUEST_TRANSITIONS",
+    "LpoStatus",
+    "LPO_STATUS_TRANSITIONS",
+    "DeliveryNoteStatus",
+    "InvoiceStatus",
+    "INVOICE_STATUS_TRANSITIONS",
+    "PaymentStatus",
+    "BudgetStatus",
+    "BUDGET_STATUS_TRANSITIONS",
+    "ClaimStatus",
+    "CLAIM_STATUS_TRANSITIONS",
+    "can_transition",
+    "get_valid_transitions",
+    "is_terminal",
+]

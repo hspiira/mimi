@@ -1,13 +1,19 @@
 """Create a user with email and password (for local/dev). Requires DATABASE_URL.
 
 Usage: uv run python -m scripts.create_user <email> <password>
+
+Set DATABASE_URL in .env or export it, e.g.:
+  export DATABASE_URL=postgresql+asyncpg://USER@localhost:5432/mimi
 """
 
 import asyncio
+import os
 import sys
 
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+
 from app.infrastructure.auth import PasswordHasher
-from app.infrastructure.persistence.database import AsyncSessionLocal, _ensure_engine
 from app.infrastructure.persistence.models.user import User
 
 
@@ -21,18 +27,28 @@ async def main() -> None:
         print("Email and password must be non-empty.", file=sys.stderr)
         sys.exit(1)
 
-    _ensure_engine()
-    if AsyncSessionLocal is None:
-        print("DATABASE_URL not configured.", file=sys.stderr)
+    database_url = os.environ.get("DATABASE_URL")
+    if not database_url:
+        from app.core.config import get_settings
+        database_url = get_settings().database_url
+    if not database_url:
+        print("DATABASE_URL not configured. Set it in .env or export it.", file=sys.stderr)
         sys.exit(1)
+
+    engine = create_async_engine(database_url, echo=False, pool_pre_ping=True)
+    async_session_factory = async_sessionmaker(
+        bind=engine,
+        class_=AsyncSession,
+        expire_on_commit=False,
+        autoflush=False,
+        autocommit=False,
+    )
 
     hasher = PasswordHasher()
     password_hash = hasher.hash(password)
 
-    async with AsyncSessionLocal() as session:
+    async with async_session_factory() as session:
         async with session.begin():
-            from sqlalchemy import select
-
             result = await session.execute(select(User).where(User.email == email))
             existing = result.scalar_one_or_none()
             if existing:
@@ -46,6 +62,8 @@ async def main() -> None:
             session.add(user)
             await session.flush()
             print(f"Created user id={user.id} email={user.email}")
+
+    await engine.dispose()
 
 
 if __name__ == "__main__":

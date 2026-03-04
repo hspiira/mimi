@@ -9,6 +9,28 @@ from enum import Enum
 from typing import TypeVar
 
 # ---------------------------------------------------------------------------
+# Supplier
+# ---------------------------------------------------------------------------
+
+
+class SupplierStatus(str, Enum):
+    """Supplier master data status.
+
+    ACTIVE: can be used in quotations and LPOs.
+    SUSPENDED: retained for history but should not be used for new business.
+    """
+
+    ACTIVE = "active"
+    SUSPENDED = "suspended"
+
+
+SUPPLIER_STATUS_TRANSITIONS: dict[SupplierStatus, set[SupplierStatus]] = {
+    SupplierStatus.ACTIVE: {SupplierStatus.SUSPENDED},
+    SupplierStatus.SUSPENDED: {SupplierStatus.ACTIVE},
+}
+
+
+# ---------------------------------------------------------------------------
 # Quotation
 # ---------------------------------------------------------------------------
 
@@ -223,6 +245,8 @@ def is_terminal(status: StatusT, transitions: dict[StatusT, set[StatusT]]) -> bo
 
 
 __all__ = [
+    "SupplierStatus",
+    "SUPPLIER_STATUS_TRANSITIONS",
     "QuotationStatus",
     "QUOTATION_STATUS_TRANSITIONS",
     "PurchaseRequestStatus",

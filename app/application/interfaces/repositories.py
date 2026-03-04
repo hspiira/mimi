@@ -19,7 +19,11 @@ from app.application.dtos.lpo import LpoResult
 from app.application.dtos.payment import PaymentCreate, PaymentResult
 from app.application.dtos.purchase_request import PurchaseRequestCreate, PurchaseRequestResult
 from app.application.dtos.quotation import QuotationCreate, QuotationResult
-from app.application.dtos.supplier import SupplierResult
+from app.application.dtos.supplier import (
+    SupplierCreate,
+    SupplierResult,
+    SupplierUpdate,
+)
 from app.application.dtos.user import UserLoginData, UserResult
 from app.domain.entities.budget import Budget as BudgetEntity
 from app.domain.entities.claim import Claim as ClaimEntity
@@ -50,8 +54,14 @@ class ISupplierRepository(Protocol):
         """Return all suppliers."""
         ...
 
-    async def create(self, name: str) -> SupplierResult:
+    async def create(self, data: SupplierCreate) -> SupplierResult:
         """Create a supplier and return the result."""
+        ...
+
+    async def update(
+        self, id: str, data: SupplierUpdate
+    ) -> SupplierResult | None:
+        """Update supplier by id; return updated result or None if not found."""
         ...
 
 

@@ -53,7 +53,11 @@ from app.application.use_cases.auth import (
     LogoutAllUseCase,
     LogoutUseCase,
 )
-from app.application.use_cases.supplier import CreateSupplierUseCase, ListSuppliersUseCase
+from app.application.use_cases.supplier import (
+    CreateSupplierUseCase,
+    ListSuppliersUseCase,
+    UpdateSupplierUseCase,
+)
 from app.core.config import Settings, get_settings
 from app.infrastructure.auth import AzureOAuthClient, PasswordHasher, SessionStore
 from app.infrastructure.persistence.database import get_db, get_db_transactional
@@ -90,6 +94,7 @@ __all__ = [
     "get_supplier_repository_transactional",
     "get_create_supplier_use_case",
     "get_list_suppliers_use_case",
+    "get_update_supplier_use_case",
     "get_purchase_request_repository",
     "get_purchase_request_repository_transactional",
     "get_create_purchase_request_use_case",
@@ -180,6 +185,16 @@ def get_list_suppliers_use_case(
 ) -> ListSuppliersUseCase:
     """List suppliers use case."""
     return ListSuppliersUseCase(repo)
+
+
+def get_update_supplier_use_case(
+    repo: Annotated[
+        SupplierRepository,
+        Depends(get_supplier_repository_transactional),
+    ],
+) -> UpdateSupplierUseCase:
+    """Update supplier use case (transactional)."""
+    return UpdateSupplierUseCase(repo)
 
 
 async def get_purchase_request_repository(

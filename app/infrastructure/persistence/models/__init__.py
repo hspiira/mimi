@@ -10,7 +10,9 @@ from app.infrastructure.persistence.models.lpo import Lpo, LpoSequence
 from app.infrastructure.persistence.models.payment import Payment
 from app.infrastructure.persistence.models.purchase_request import PurchaseRequest
 from app.infrastructure.persistence.models.quotation import Quotation
+from app.infrastructure.persistence.models.session import Session
 from app.infrastructure.persistence.models.supplier import Supplier
+from app.infrastructure.persistence.models.user import User
 
 __all__ = [
     "AuditLog",
@@ -25,5 +27,7 @@ __all__ = [
     "Payment",
     "PurchaseRequest",
     "Quotation",
+    "Session",
     "Supplier",
+    "User",
 ]

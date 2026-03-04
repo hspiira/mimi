@@ -18,6 +18,7 @@ from app.application.dtos.purchase_request import (
 )
 from app.application.dtos.quotation import QuotationCreate, QuotationResult
 from app.application.dtos.supplier import SupplierResult
+from app.application.dtos.user import UserResult
 
 __all__ = [
     "AuditLogEntry",
@@ -40,4 +41,5 @@ __all__ = [
     "QuotationCreate",
     "QuotationResult",
     "SupplierResult",
+    "UserResult",
 ]

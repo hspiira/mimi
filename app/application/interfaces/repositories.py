@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Protocol
 
 from app.application.dtos.audit_log import AuditLogEntry
@@ -19,6 +20,7 @@ from app.application.dtos.payment import PaymentCreate, PaymentResult
 from app.application.dtos.purchase_request import PurchaseRequestCreate, PurchaseRequestResult
 from app.application.dtos.quotation import QuotationCreate, QuotationResult
 from app.application.dtos.supplier import SupplierResult
+from app.application.dtos.user import UserLoginData, UserResult
 from app.domain.entities.budget import Budget as BudgetEntity
 from app.domain.entities.claim import Claim as ClaimEntity
 from app.domain.entities.invoice import Invoice as InvoiceEntity
@@ -302,4 +304,50 @@ class IAuditLogRepository(Protocol):
         limit: int = 100,
     ) -> list[AuditLogEntry]:
         """List audit entries, optionally filtered by entity. Most recent first."""
+        ...
+
+
+class IUserRepository(Protocol):
+    """Protocol for user repository (auth and identity)."""
+
+    async def get_by_id(self, id: str) -> UserResult | None:
+        """Return user by id or None."""
+        ...
+
+    async def get_by_email(self, email: str) -> UserLoginData | None:
+        """Return user with login data by email or None (for password login)."""
+        ...
+
+    async def get_by_azure_oid(self, azure_oid: str) -> UserResult | None:
+        """Return user by Azure object id or None."""
+        ...
+
+    async def create(
+        self,
+        email: str,
+        password_hash: str | None = None,
+        azure_oid: str | None = None,
+        roles: list[str] | None = None,
+    ) -> UserResult:
+        """Create a user. Either password_hash or azure_oid must be set."""
+        ...
+
+    async def find_or_create_for_azure(self, azure_oid: str, email: str) -> UserResult:
+        """Find user by azure_oid or create with email and azure_oid. Same transaction."""
+        ...
+
+    async def update_password(self, user_id: str, password_hash: str) -> None:
+        """Update user password hash."""
+        ...
+
+    async def increment_failed_login(self, user_id: str) -> None:
+        """Increment failed login count."""
+        ...
+
+    async def reset_failed_login(self, user_id: str) -> None:
+        """Reset failed login count and clear locked_until."""
+        ...
+
+    async def set_locked_until(self, user_id: str, locked_until: datetime | None) -> None:
+        """Set account locked_until timestamp (None to unlock)."""
         ...

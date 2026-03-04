@@ -2,9 +2,12 @@ import { useEffect, useState } from 'react'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useAuth } from '../contexts/auth'
 
+const API_BASE = '/api/v1'
+
 export const Route = createFileRoute('/login')({
   validateSearch: (search: Record<string, unknown>) => ({
     redirect: typeof search.redirect === 'string' ? search.redirect : undefined,
+    error: typeof search.error === 'string' ? search.error : undefined,
   }),
   component: LoginPage,
 })
@@ -12,11 +15,16 @@ export const Route = createFileRoute('/login')({
 function LoginPage() {
   const { user, isLoading, login } = useAuth()
   const navigate = useNavigate()
-  const { redirect } = Route.useSearch()
+  const { redirect, error: searchError } = Route.useSearch()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+
+  useEffect(() => {
+    if (searchError === 'sso_failed') setError('Microsoft sign-in failed. Try again or use email.')
+    else if (searchError === 'sso_disabled') setError('Microsoft sign-in is not available.')
+  }, [searchError])
 
   useEffect(() => {
     if (isLoading) return
@@ -116,6 +124,20 @@ function LoginPage() {
             >
               {submitting ? 'Signing in...' : 'Sign in'}
             </button>
+            <div className="relative my-4">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-green-800" />
+              </div>
+              <div className="relative flex justify-center text-sm">
+                <span className="bg-black px-2 text-gray-500">or</span>
+              </div>
+            </div>
+            <a
+              href={`${API_BASE}/auth/azure/login`}
+              className="block w-full border border-green-800 bg-black px-4 py-2 text-center text-sm font-medium text-green-400 hover:bg-green-950"
+            >
+              Sign in with Microsoft
+            </a>
           </form>
           <p className="mt-4 text-center text-sm text-gray-500">
             <Link to="/" className="hover:text-green-400">

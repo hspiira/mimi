@@ -6,8 +6,11 @@ instantiation of repositories or services in endpoint modules.
 
 from typing import Annotated
 
-from fastapi import Depends
+from fastapi import Depends, Request
+from fastapi.exceptions import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.application.dtos.user import UserResult
 
 from app.application.use_cases.audit_log import (
     ListAuditLogUseCase,
@@ -43,8 +46,16 @@ from app.application.use_cases.quotation import (
     ListQuotationsByPurchaseRequestUseCase,
     UpdateQuotationStatusUseCase,
 )
+from app.application.use_cases.auth import (
+    GetCurrentUserUseCase,
+    LoginWithAzureUseCase,
+    LoginWithPasswordUseCase,
+    LogoutAllUseCase,
+    LogoutUseCase,
+)
 from app.application.use_cases.supplier import CreateSupplierUseCase, ListSuppliersUseCase
 from app.core.config import Settings, get_settings
+from app.infrastructure.auth import AzureOAuthClient, PasswordHasher, SessionStore
 from app.infrastructure.persistence.database import get_db, get_db_transactional
 from app.infrastructure.persistence.repositories.audit_log_repo import AuditLogRepository
 from app.infrastructure.persistence.repositories.budget_repo import (
@@ -66,6 +77,7 @@ from app.infrastructure.persistence.repositories.purchase_request_repo import (
 )
 from app.infrastructure.persistence.repositories.quotation_repo import QuotationRepository
 from app.infrastructure.persistence.repositories.supplier_repo import SupplierRepository
+from app.infrastructure.persistence.repositories.user_repo import UserRepository
 from app.infrastructure.persistence.services.lpo_number_generator import (
     LpoNumberGenerator,
 )
@@ -122,6 +134,18 @@ __all__ = [
     "get_audit_log_repository_transactional",
     "get_record_audit_event_use_case",
     "get_list_audit_log_use_case",
+    "get_user_repository",
+    "get_user_repository_transactional",
+    "get_session_store",
+    "get_session_store_transactional",
+    "get_password_hasher",
+    "get_login_with_password_use_case",
+    "get_get_current_user_use_case",
+    "get_logout_use_case",
+    "get_azure_oauth_client",
+    "get_login_with_azure_use_case",
+    "get_current_user_required",
+    "get_logout_all_use_case",
 ]
 
 
@@ -222,6 +246,13 @@ def get_list_quotations_by_purchase_request_use_case(
     return ListQuotationsByPurchaseRequestUseCase(repo)
 
 
+async def get_domain_event_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> DomainEventRepository:
+    """Domain event repository (same transaction as aggregate updates)."""
+    return DomainEventRepository(session)
+
+
 def get_update_quotation_status_use_case(
     repo: Annotated[
         QuotationRepository,
@@ -234,13 +265,6 @@ def get_update_quotation_status_use_case(
 ) -> UpdateQuotationStatusUseCase:
     """Update quotation status use case (transactional)."""
     return UpdateQuotationStatusUseCase(repo, event_repo)
-
-
-async def get_domain_event_repository_transactional(
-    session: Annotated[AsyncSession, Depends(get_db_transactional)],
-) -> DomainEventRepository:
-    """Domain event repository (same transaction as aggregate updates)."""
-    return DomainEventRepository(session)
 
 
 def get_update_purchase_request_status_use_case(
@@ -549,3 +573,138 @@ def get_list_audit_log_use_case(
 ) -> ListAuditLogUseCase:
     """List audit log use case."""
     return ListAuditLogUseCase(repo)
+
+
+async def get_user_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> UserRepository:
+    """User repository for read operations."""
+    return UserRepository(session)
+
+
+async def get_user_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> UserRepository:
+    """User repository for write operations (same transaction)."""
+    return UserRepository(session)
+
+
+def get_password_hasher() -> PasswordHasher:
+    """Password hasher (stateless)."""
+    return PasswordHasher()
+
+
+async def get_session_store(
+    session: Annotated[AsyncSession, Depends(get_db)],
+    settings: Annotated[Settings, Depends(get_settings_dep)],
+) -> SessionStore:
+    """Session store for read operations (e.g. GET /me)."""
+    return SessionStore(session, ttl_seconds=settings.session_ttl_seconds)
+
+
+async def get_session_store_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+    settings: Annotated[Settings, Depends(get_settings_dep)],
+) -> SessionStore:
+    """Session store for write operations (login, logout)."""
+    return SessionStore(session, ttl_seconds=settings.session_ttl_seconds)
+
+
+def get_login_with_password_use_case(
+    user_repo: Annotated[UserRepository, Depends(get_user_repository_transactional)],
+    password_hasher: Annotated[PasswordHasher, Depends(get_password_hasher)],
+    session_store: Annotated[SessionStore, Depends(get_session_store_transactional)],
+    audit_repo: Annotated[
+        AuditLogRepository,
+        Depends(get_audit_log_repository_transactional),
+    ],
+    settings: Annotated[Settings, Depends(get_settings_dep)],
+) -> LoginWithPasswordUseCase:
+    """Login with password use case (transactional)."""
+    return LoginWithPasswordUseCase(
+        user_repo=user_repo,
+        password_hasher=password_hasher,
+        session_store=session_store,
+        audit_repo=audit_repo,
+        max_failed_logins=settings.max_failed_logins,
+        lockout_minutes=settings.lockout_minutes,
+    )
+
+
+def get_get_current_user_use_case(
+    session_store: Annotated[SessionStore, Depends(get_session_store)],
+    user_repo: Annotated[UserRepository, Depends(get_user_repository)],
+    settings: Annotated[Settings, Depends(get_settings_dep)],
+) -> GetCurrentUserUseCase:
+    """Get current user from session use case."""
+    return GetCurrentUserUseCase(
+        session_store=session_store,
+        user_repo=user_repo,
+        sliding_expiry=settings.session_sliding_expiry,
+    )
+
+
+def get_logout_use_case(
+    session_store: Annotated[SessionStore, Depends(get_session_store_transactional)],
+    audit_repo: Annotated[
+        AuditLogRepository,
+        Depends(get_audit_log_repository_transactional),
+    ],
+) -> LogoutUseCase:
+    """Logout use case (transactional)."""
+    return LogoutUseCase(session_store=session_store, audit_repo=audit_repo)
+
+
+def get_azure_oauth_client(
+    settings: Annotated[Settings, Depends(get_settings_dep)],
+) -> AzureOAuthClient | None:
+    """Azure OAuth client when Azure SSO is enabled and configured."""
+    if not settings.azure_enabled or not settings.azure_tenant_id or not settings.azure_client_id:
+        return None
+    if not settings.azure_client_secret or not settings.azure_redirect_uri:
+        return None
+    return AzureOAuthClient(settings)
+
+
+def get_login_with_azure_use_case(
+    azure_client: Annotated[AzureOAuthClient | None, Depends(get_azure_oauth_client)],
+    user_repo: Annotated[UserRepository, Depends(get_user_repository_transactional)],
+    session_store: Annotated[SessionStore, Depends(get_session_store_transactional)],
+    audit_repo: Annotated[
+        AuditLogRepository,
+        Depends(get_audit_log_repository_transactional),
+    ],
+) -> LoginWithAzureUseCase | None:
+    """Login with Azure use case when Azure is enabled. None otherwise."""
+    if azure_client is None:
+        return None
+    return LoginWithAzureUseCase(
+        azure_client=azure_client,
+        user_repo=user_repo,
+        session_store=session_store,
+        audit_repo=audit_repo,
+    )
+
+
+async def get_current_user_required(
+    request: Request,
+    use_case: Annotated[GetCurrentUserUseCase, Depends(get_get_current_user_use_case)],
+    settings: Annotated[Settings, Depends(get_settings_dep)],
+) -> UserResult:
+    """Return current user or raise 401. Use for protected routes."""
+    token = request.cookies.get(settings.session_cookie_name)
+    user = await use_case.execute(token)
+    if user is None:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    return user
+
+
+def get_logout_all_use_case(
+    session_store: Annotated[SessionStore, Depends(get_session_store_transactional)],
+    audit_repo: Annotated[
+        AuditLogRepository,
+        Depends(get_audit_log_repository_transactional),
+    ],
+) -> LogoutAllUseCase:
+    """Logout from all sessions use case (transactional)."""
+    return LogoutAllUseCase(session_store=session_store, audit_repo=audit_repo)

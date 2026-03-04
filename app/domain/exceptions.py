@@ -62,3 +62,31 @@ class TransitionViolationException(MimiException):
             {"from_status": from_status, "to_status": to_status},
         )
 
+
+class InvalidCredentialsException(MimiException):
+    """Raised when login credentials are invalid (wrong password or unknown user)."""
+
+    def __init__(self, message: str = "Invalid email or password") -> None:
+        super().__init__(message, "INVALID_CREDENTIALS")
+
+
+class AccountLockedException(MimiException):
+    """Raised when the account is temporarily locked after too many failed logins."""
+
+    def __init__(self, message: str = "Account temporarily locked") -> None:
+        super().__init__(message, "ACCOUNT_LOCKED")
+
+
+class AuthenticationRequiredException(MimiException):
+    """Raised when an authenticated user is required but none is present."""
+
+    def __init__(self, message: str = "Authentication required") -> None:
+        super().__init__(message, "AUTHENTICATION_REQUIRED")
+
+
+class ForbiddenException(MimiException):
+    """Raised when the user is authenticated but not allowed to perform the action."""
+
+    def __init__(self, message: str = "Forbidden") -> None:
+        super().__init__(message, "FORBIDDEN")
+

@@ -3,10 +3,15 @@
 from fastapi import APIRouter
 
 from app.api.v1.endpoints import (
+    asset_categories,
+    assets,
     audit_log,
     auth,
+    branches,
     budgets,
     claims,
+    cost_centers,
+    currencies,
     delivery_notes,
     health,
     invoices,
@@ -15,6 +20,7 @@ from app.api.v1.endpoints import (
     purchase_requests,
     quotations,
     suppliers,
+    tag_schemes,
 )
 
 api_router = APIRouter()
@@ -22,6 +28,22 @@ api_router = APIRouter()
 api_router.include_router(health.router, prefix="/health", tags=["health"])
 api_router.include_router(auth.router, prefix="/auth", tags=["auth"])
 api_router.include_router(suppliers.router, prefix="/suppliers", tags=["suppliers"])
+api_router.include_router(branches.router, prefix="/branches", tags=["branches"])
+api_router.include_router(
+    cost_centers.router, prefix="/cost-centers", tags=["cost-centers"]
+)
+api_router.include_router(
+    asset_categories.router,
+    prefix="/asset-categories",
+    tags=["asset-categories"],
+)
+api_router.include_router(
+    currencies.router, prefix="/currencies", tags=["currencies"]
+)
+api_router.include_router(
+    tag_schemes.router, prefix="/tag-schemes", tags=["tag-schemes"]
+)
+api_router.include_router(assets.router, prefix="/assets", tags=["assets"])
 api_router.include_router(
     purchase_requests.router,
     prefix="/purchase-requests",

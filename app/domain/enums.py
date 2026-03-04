@@ -9,6 +9,80 @@ from enum import Enum
 from typing import TypeVar
 
 # ---------------------------------------------------------------------------
+# Asset (Enterprise IT Asset Governance)
+# ---------------------------------------------------------------------------
+
+
+class AssetStatus(str, Enum):
+    """Asset lifecycle status. See ENTERPRISE_ASSET_GOVERNANCE_DATA_MODEL.md."""
+
+    DRAFT = "draft"
+    PENDING_RECEIPT = "pending_receipt"
+    RECEIVED = "received"
+    IN_STOCK = "in_stock"
+    ALLOCATED = "allocated"
+    IN_USE = "in_use"
+    IN_TRANSIT = "in_transit"
+    IN_REPAIR = "in_repair"
+    UNDER_MAINTENANCE = "under_maintenance"
+    RETIRED = "retired"
+    DISPOSED = "disposed"
+    LOST = "lost"
+    STOLEN = "stolen"
+    WRITTEN_OFF = "written_off"
+    INSURANCE_TOTAL_LOSS = "insurance_total_loss"
+    CANNIBALIZED = "cannibalized"
+
+
+class AssetCondition(str, Enum):
+    """Physical/functional condition of an asset."""
+
+    NEW = "new"
+    GOOD = "good"
+    FAIR = "fair"
+    POOR = "poor"
+    DAMAGED = "damaged"
+    UNREPAIRABLE = "unrepairable"
+    UNKNOWN = "unknown"
+
+
+class AssetType(str, Enum):
+    """High-level asset type for category classification."""
+
+    HARDWARE = "hardware"
+    SOFTWARE = "software"
+    NETWORK = "network"
+    PERIPHERAL = "peripheral"
+    LICENSE = "license"
+    OTHER = "other"
+
+
+class CustodyType(str, Enum):
+    """Type of assignment: ownership, custody, accountability."""
+
+    OWNERSHIP = "ownership"
+    CUSTODY = "custody"
+    ACCOUNTABILITY = "accountability"
+    SUPERVISOR = "supervisor"
+
+
+class DisposalMethod(str, Enum):
+    """How the asset was disposed."""
+
+    SALE = "sale"
+    DONATION = "donation"
+    RECYCLING = "recycling"
+    SCRAP = "scrap"
+    TRADE_IN = "trade_in"
+    DESTRUCTION = "destruction"
+    LOST = "lost"
+    STOLEN = "stolen"
+    WRITE_OFF = "write_off"
+    CANNIBALIZED = "cannibalized"
+    OTHER = "other"
+
+
+# ---------------------------------------------------------------------------
 # Supplier
 # ---------------------------------------------------------------------------
 
@@ -245,6 +319,11 @@ def is_terminal(status: StatusT, transitions: dict[StatusT, set[StatusT]]) -> bo
 
 
 __all__ = [
+    "AssetStatus",
+    "AssetCondition",
+    "AssetType",
+    "CustodyType",
+    "DisposalMethod",
     "SupplierStatus",
     "SUPPLIER_STATUS_TRANSITIONS",
     "QuotationStatus",

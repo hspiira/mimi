@@ -58,6 +58,34 @@ from app.application.use_cases.supplier import (
     ListSuppliersUseCase,
     UpdateSupplierUseCase,
 )
+from app.application.use_cases.branch import (
+    CreateBranchUseCase,
+    ListBranchesUseCase,
+    UpdateBranchUseCase,
+)
+from app.application.use_cases.cost_center import (
+    CreateCostCenterUseCase,
+    ListCostCentersUseCase,
+    UpdateCostCenterUseCase,
+)
+from app.application.use_cases.asset_category import (
+    CreateAssetCategoryUseCase,
+    ListAssetCategoriesUseCase,
+    UpdateAssetCategoryUseCase,
+)
+from app.application.use_cases.currency import ListCurrenciesUseCase
+from app.application.use_cases.tag_scheme import (
+    CreateTagSchemeUseCase,
+    ListTagSchemesUseCase,
+    UpdateTagSchemeUseCase,
+)
+from app.application.use_cases.asset import (
+    CreateAssetUseCase,
+    ListAssetAssignmentHistoryUseCase,
+    ListAssetStatusHistoryUseCase,
+    ListAssetsUseCase,
+    UpdateAssetUseCase,
+)
 from app.core.config import Settings, get_settings
 from app.infrastructure.auth import AzureOAuthClient, PasswordHasher, SessionStore
 from app.infrastructure.persistence.database import get_db, get_db_transactional
@@ -81,6 +109,20 @@ from app.infrastructure.persistence.repositories.purchase_request_repo import (
 )
 from app.infrastructure.persistence.repositories.quotation_repo import QuotationRepository
 from app.infrastructure.persistence.repositories.supplier_repo import SupplierRepository
+from app.infrastructure.persistence.repositories.branch_repo import BranchRepository
+from app.infrastructure.persistence.repositories.cost_center_repo import (
+    CostCenterRepository,
+)
+from app.infrastructure.persistence.repositories.asset_category_repo import (
+    AssetCategoryRepository,
+)
+from app.infrastructure.persistence.repositories.currency_repo import (
+    CurrencyRepository,
+)
+from app.infrastructure.persistence.repositories.tag_scheme_repo import (
+    TagSchemeRepository,
+)
+from app.infrastructure.persistence.repositories.asset_repo import AssetRepository
 from app.infrastructure.persistence.repositories.user_repo import UserRepository
 from app.infrastructure.persistence.services.lpo_number_generator import (
     LpoNumberGenerator,
@@ -195,6 +237,205 @@ def get_update_supplier_use_case(
 ) -> UpdateSupplierUseCase:
     """Update supplier use case (transactional)."""
     return UpdateSupplierUseCase(repo)
+
+
+async def get_branch_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> BranchRepository:
+    """Branch repository for read operations."""
+    return BranchRepository(session)
+
+
+async def get_branch_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> BranchRepository:
+    """Branch repository for write operations."""
+    return BranchRepository(session)
+
+
+def get_create_branch_use_case(
+    repo: Annotated[BranchRepository, Depends(get_branch_repository_transactional)],
+) -> CreateBranchUseCase:
+    return CreateBranchUseCase(repo)
+
+
+def get_list_branches_use_case(
+    repo: Annotated[BranchRepository, Depends(get_branch_repository)],
+) -> ListBranchesUseCase:
+    return ListBranchesUseCase(repo)
+
+
+def get_update_branch_use_case(
+    repo: Annotated[BranchRepository, Depends(get_branch_repository_transactional)],
+) -> UpdateBranchUseCase:
+    return UpdateBranchUseCase(repo)
+
+
+async def get_cost_center_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> CostCenterRepository:
+    """Cost center repository for read operations."""
+    return CostCenterRepository(session)
+
+
+async def get_cost_center_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> CostCenterRepository:
+    """Cost center repository for write operations."""
+    return CostCenterRepository(session)
+
+
+def get_create_cost_center_use_case(
+    repo: Annotated[
+        CostCenterRepository, Depends(get_cost_center_repository_transactional)
+    ],
+) -> CreateCostCenterUseCase:
+    return CreateCostCenterUseCase(repo)
+
+
+def get_list_cost_centers_use_case(
+    repo: Annotated[CostCenterRepository, Depends(get_cost_center_repository)],
+) -> ListCostCentersUseCase:
+    return ListCostCentersUseCase(repo)
+
+
+def get_update_cost_center_use_case(
+    repo: Annotated[
+        CostCenterRepository, Depends(get_cost_center_repository_transactional)
+    ],
+) -> UpdateCostCenterUseCase:
+    return UpdateCostCenterUseCase(repo)
+
+
+async def get_asset_category_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> AssetCategoryRepository:
+    """Asset category repository for read operations."""
+    return AssetCategoryRepository(session)
+
+
+async def get_asset_category_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> AssetCategoryRepository:
+    """Asset category repository for write operations."""
+    return AssetCategoryRepository(session)
+
+
+def get_create_asset_category_use_case(
+    repo: Annotated[
+        AssetCategoryRepository,
+        Depends(get_asset_category_repository_transactional),
+    ],
+) -> CreateAssetCategoryUseCase:
+    return CreateAssetCategoryUseCase(repo)
+
+
+def get_list_asset_categories_use_case(
+    repo: Annotated[AssetCategoryRepository, Depends(get_asset_category_repository)],
+) -> ListAssetCategoriesUseCase:
+    return ListAssetCategoriesUseCase(repo)
+
+
+def get_update_asset_category_use_case(
+    repo: Annotated[
+        AssetCategoryRepository,
+        Depends(get_asset_category_repository_transactional),
+    ],
+) -> UpdateAssetCategoryUseCase:
+    return UpdateAssetCategoryUseCase(repo)
+
+
+async def get_currency_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> CurrencyRepository:
+    """Currency repository (read-only)."""
+    return CurrencyRepository(session)
+
+
+def get_list_currencies_use_case(
+    repo: Annotated[CurrencyRepository, Depends(get_currency_repository)],
+) -> ListCurrenciesUseCase:
+    return ListCurrenciesUseCase(repo)
+
+
+async def get_tag_scheme_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> TagSchemeRepository:
+    """Tag scheme repository for read operations."""
+    return TagSchemeRepository(session)
+
+
+async def get_tag_scheme_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> TagSchemeRepository:
+    """Tag scheme repository for write operations."""
+    return TagSchemeRepository(session)
+
+
+def get_create_tag_scheme_use_case(
+    repo: Annotated[
+        TagSchemeRepository, Depends(get_tag_scheme_repository_transactional)
+    ],
+) -> CreateTagSchemeUseCase:
+    return CreateTagSchemeUseCase(repo)
+
+
+def get_list_tag_schemes_use_case(
+    repo: Annotated[TagSchemeRepository, Depends(get_tag_scheme_repository)],
+) -> ListTagSchemesUseCase:
+    return ListTagSchemesUseCase(repo)
+
+
+def get_update_tag_scheme_use_case(
+    repo: Annotated[
+        TagSchemeRepository, Depends(get_tag_scheme_repository_transactional)
+    ],
+) -> UpdateTagSchemeUseCase:
+    return UpdateTagSchemeUseCase(repo)
+
+
+async def get_asset_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> AssetRepository:
+    """Asset repository for read operations."""
+    return AssetRepository(session)
+
+
+async def get_asset_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> AssetRepository:
+    """Asset repository for write operations."""
+    return AssetRepository(session)
+
+
+def get_create_asset_use_case(
+    repo: Annotated[AssetRepository, Depends(get_asset_repository_transactional)],
+) -> CreateAssetUseCase:
+    return CreateAssetUseCase(repo)
+
+
+def get_list_assets_use_case(
+    repo: Annotated[AssetRepository, Depends(get_asset_repository)],
+) -> ListAssetsUseCase:
+    return ListAssetsUseCase(repo)
+
+
+def get_update_asset_use_case(
+    repo: Annotated[AssetRepository, Depends(get_asset_repository_transactional)],
+) -> UpdateAssetUseCase:
+    return UpdateAssetUseCase(repo)
+
+
+def get_list_asset_status_history_use_case(
+    repo: Annotated[AssetRepository, Depends(get_asset_repository)],
+) -> ListAssetStatusHistoryUseCase:
+    return ListAssetStatusHistoryUseCase(repo)
+
+
+def get_list_asset_assignment_history_use_case(
+    repo: Annotated[AssetRepository, Depends(get_asset_repository)],
+) -> ListAssetAssignmentHistoryUseCase:
+    return ListAssetAssignmentHistoryUseCase(repo)
 
 
 async def get_purchase_request_repository(

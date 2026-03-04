@@ -5,7 +5,20 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Protocol
 
+from app.application.dtos.asset import (
+    AssetAssignmentHistoryResult,
+    AssetCreate,
+    AssetResult,
+    AssetStatusHistoryResult,
+    AssetUpdate,
+)
+from app.application.dtos.asset_category import (
+    AssetCategoryCreate,
+    AssetCategoryResult,
+    AssetCategoryUpdate,
+)
 from app.application.dtos.audit_log import AuditLogEntry
+from app.application.dtos.branch import BranchCreate, BranchResult, BranchUpdate
 from app.application.dtos.budget import (
     BudgetCreate,
     BudgetReservationCreate,
@@ -13,6 +26,17 @@ from app.application.dtos.budget import (
     BudgetResult,
 )
 from app.application.dtos.claim import ClaimCreate, ClaimResult
+from app.application.dtos.cost_center import (
+    CostCenterCreate,
+    CostCenterResult,
+    CostCenterUpdate,
+)
+from app.application.dtos.currency import CurrencyResult
+from app.application.dtos.tag_scheme import (
+    TagSchemeCreate,
+    TagSchemeResult,
+    TagSchemeUpdate,
+)
 from app.application.dtos.delivery_note import DeliveryNoteCreate, DeliveryNoteResult
 from app.application.dtos.invoice import InvoiceCreate, InvoiceResult
 from app.application.dtos.lpo import LpoResult
@@ -314,6 +338,106 @@ class IAuditLogRepository(Protocol):
         limit: int = 100,
     ) -> list[AuditLogEntry]:
         """List audit entries, optionally filtered by entity. Most recent first."""
+        ...
+
+
+class IBranchRepository(Protocol):
+    """Protocol for branch repository."""
+
+    async def get_by_id(self, id: str) -> BranchResult | None:
+        ...
+
+    async def list(self) -> list[BranchResult]:
+        ...
+
+    async def create(self, data: BranchCreate) -> BranchResult:
+        ...
+
+    async def update(self, id: str, data: BranchUpdate) -> BranchResult | None:
+        ...
+
+
+class ICostCenterRepository(Protocol):
+    """Protocol for cost center repository."""
+
+    async def get_by_id(self, id: str) -> CostCenterResult | None:
+        ...
+
+    async def list(self) -> list[CostCenterResult]:
+        ...
+
+    async def create(self, data: CostCenterCreate) -> CostCenterResult:
+        ...
+
+    async def update(self, id: str, data: CostCenterUpdate) -> CostCenterResult | None:
+        ...
+
+
+class IAssetCategoryRepository(Protocol):
+    """Protocol for asset category repository."""
+
+    async def get_by_id(self, id: str) -> AssetCategoryResult | None:
+        ...
+
+    async def list(self) -> list[AssetCategoryResult]:
+        ...
+
+    async def create(self, data: AssetCategoryCreate) -> AssetCategoryResult:
+        ...
+
+    async def update(
+        self, id: str, data: AssetCategoryUpdate
+    ) -> AssetCategoryResult | None:
+        ...
+
+
+class ICurrencyRepository(Protocol):
+    """Protocol for currency repository (read-only reference)."""
+
+    async def list(self) -> list[CurrencyResult]:
+        ...
+
+    async def get_by_code(self, code: str) -> CurrencyResult | None:
+        ...
+
+
+class ITagSchemeRepository(Protocol):
+    """Protocol for tag scheme repository."""
+
+    async def get_by_id(self, id: str) -> TagSchemeResult | None:
+        ...
+
+    async def list(self) -> list[TagSchemeResult]:
+        ...
+
+    async def create(self, data: TagSchemeCreate) -> TagSchemeResult:
+        ...
+
+    async def update(self, id: str, data: TagSchemeUpdate) -> TagSchemeResult | None:
+        ...
+
+
+class IAssetRepository(Protocol):
+    """Protocol for asset repository."""
+
+    async def get_by_id(self, id: str) -> AssetResult | None:
+        ...
+
+    async def list(self, include_soft_deleted: bool = False) -> list[AssetResult]:
+        ...
+
+    async def create(self, data: AssetCreate) -> AssetResult:
+        ...
+
+    async def update(self, id: str, data: AssetUpdate) -> AssetResult | None:
+        ...
+
+    async def list_status_history(self, asset_id: str) -> list[AssetStatusHistoryResult]:
+        ...
+
+    async def list_assignment_history(
+        self, asset_id: str
+    ) -> list[AssetAssignmentHistoryResult]:
         ...
 
 

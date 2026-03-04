@@ -95,6 +95,29 @@ from app.application.use_cases.vendor import (
     ListVendorsUseCase,
     UpdateVendorUseCase,
 )
+from app.application.use_cases.spare_part import (
+    CreateSparePartUseCase,
+    ListSparePartsUseCase,
+    UpdateSparePartUseCase,
+)
+from app.application.use_cases.fault_report import (
+    CreateFaultReportUseCase,
+    ListFaultReportsUseCase,
+    UpdateFaultReportUseCase,
+)
+from app.application.use_cases.repair_order import (
+    CreateRepairOrderUseCase,
+    CreateRepairSparePartUsageUseCase,
+    ListRepairOrderStatusHistoryUseCase,
+    ListRepairOrdersUseCase,
+    ListRepairSparePartUsageUseCase,
+    UpdateRepairOrderUseCase,
+)
+from app.application.use_cases.warranty import (
+    CreateWarrantyUseCase,
+    ListWarrantiesUseCase,
+    UpdateWarrantyUseCase,
+)
 from app.core.config import Settings, get_settings
 from app.infrastructure.auth import AzureOAuthClient, PasswordHasher, SessionStore
 from app.infrastructure.persistence.database import get_db, get_db_transactional
@@ -133,6 +156,16 @@ from app.infrastructure.persistence.repositories.tag_scheme_repo import (
 )
 from app.infrastructure.persistence.repositories.asset_repo import AssetRepository
 from app.infrastructure.persistence.repositories.vendor_repo import VendorRepository
+from app.infrastructure.persistence.repositories.spare_part_repo import (
+    SparePartRepository,
+)
+from app.infrastructure.persistence.repositories.fault_report_repo import (
+    FaultReportRepository,
+)
+from app.infrastructure.persistence.repositories.repair_order_repo import (
+    RepairOrderRepository,
+)
+from app.infrastructure.persistence.repositories.warranty_repo import WarrantyRepository
 from app.infrastructure.persistence.repositories.user_repo import UserRepository
 from app.infrastructure.persistence.services.lpo_number_generator import (
     LpoNumberGenerator,
@@ -502,6 +535,148 @@ def get_update_vendor_use_case(
     repo: Annotated[VendorRepository, Depends(get_vendor_repository_transactional)],
 ) -> UpdateVendorUseCase:
     return UpdateVendorUseCase(repo)
+
+
+# ----- Spare part -----
+async def get_spare_part_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> SparePartRepository:
+    return SparePartRepository(session)
+
+
+async def get_spare_part_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> SparePartRepository:
+    return SparePartRepository(session)
+
+
+def get_create_spare_part_use_case(
+    repo: Annotated[SparePartRepository, Depends(get_spare_part_repository_transactional)],
+) -> CreateSparePartUseCase:
+    return CreateSparePartUseCase(repo)
+
+
+def get_list_spare_parts_use_case(
+    repo: Annotated[SparePartRepository, Depends(get_spare_part_repository)],
+) -> ListSparePartsUseCase:
+    return ListSparePartsUseCase(repo)
+
+
+def get_update_spare_part_use_case(
+    repo: Annotated[SparePartRepository, Depends(get_spare_part_repository_transactional)],
+) -> UpdateSparePartUseCase:
+    return UpdateSparePartUseCase(repo)
+
+
+# ----- Fault report -----
+async def get_fault_report_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> FaultReportRepository:
+    return FaultReportRepository(session)
+
+
+async def get_fault_report_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> FaultReportRepository:
+    return FaultReportRepository(session)
+
+
+def get_create_fault_report_use_case(
+    repo: Annotated[FaultReportRepository, Depends(get_fault_report_repository_transactional)],
+) -> CreateFaultReportUseCase:
+    return CreateFaultReportUseCase(repo)
+
+
+def get_list_fault_reports_use_case(
+    repo: Annotated[FaultReportRepository, Depends(get_fault_report_repository)],
+) -> ListFaultReportsUseCase:
+    return ListFaultReportsUseCase(repo)
+
+
+def get_update_fault_report_use_case(
+    repo: Annotated[FaultReportRepository, Depends(get_fault_report_repository_transactional)],
+) -> UpdateFaultReportUseCase:
+    return UpdateFaultReportUseCase(repo)
+
+
+# ----- Repair order -----
+async def get_repair_order_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> RepairOrderRepository:
+    return RepairOrderRepository(session)
+
+
+async def get_repair_order_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> RepairOrderRepository:
+    return RepairOrderRepository(session)
+
+
+def get_create_repair_order_use_case(
+    repo: Annotated[RepairOrderRepository, Depends(get_repair_order_repository_transactional)],
+) -> CreateRepairOrderUseCase:
+    return CreateRepairOrderUseCase(repo)
+
+
+def get_list_repair_orders_use_case(
+    repo: Annotated[RepairOrderRepository, Depends(get_repair_order_repository)],
+) -> ListRepairOrdersUseCase:
+    return ListRepairOrdersUseCase(repo)
+
+
+def get_update_repair_order_use_case(
+    repo: Annotated[RepairOrderRepository, Depends(get_repair_order_repository_transactional)],
+) -> UpdateRepairOrderUseCase:
+    return UpdateRepairOrderUseCase(repo)
+
+
+def get_list_repair_order_status_history_use_case(
+    repo: Annotated[RepairOrderRepository, Depends(get_repair_order_repository)],
+) -> ListRepairOrderStatusHistoryUseCase:
+    return ListRepairOrderStatusHistoryUseCase(repo)
+
+
+def get_list_repair_spare_part_usage_use_case(
+    repo: Annotated[RepairOrderRepository, Depends(get_repair_order_repository)],
+) -> ListRepairSparePartUsageUseCase:
+    return ListRepairSparePartUsageUseCase(repo)
+
+
+def get_create_repair_spare_part_usage_use_case(
+    repo: Annotated[RepairOrderRepository, Depends(get_repair_order_repository_transactional)],
+) -> CreateRepairSparePartUsageUseCase:
+    return CreateRepairSparePartUsageUseCase(repo)
+
+
+# ----- Warranty -----
+async def get_warranty_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> WarrantyRepository:
+    return WarrantyRepository(session)
+
+
+async def get_warranty_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> WarrantyRepository:
+    return WarrantyRepository(session)
+
+
+def get_create_warranty_use_case(
+    repo: Annotated[WarrantyRepository, Depends(get_warranty_repository_transactional)],
+) -> CreateWarrantyUseCase:
+    return CreateWarrantyUseCase(repo)
+
+
+def get_list_warranties_use_case(
+    repo: Annotated[WarrantyRepository, Depends(get_warranty_repository)],
+) -> ListWarrantiesUseCase:
+    return ListWarrantiesUseCase(repo)
+
+
+def get_update_warranty_use_case(
+    repo: Annotated[WarrantyRepository, Depends(get_warranty_repository_transactional)],
+) -> UpdateWarrantyUseCase:
+    return UpdateWarrantyUseCase(repo)
 
 
 async def get_purchase_request_repository(

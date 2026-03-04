@@ -13,15 +13,19 @@ from app.api.v1.endpoints import (
     cost_centers,
     currencies,
     delivery_notes,
+    fault_reports,
     health,
     invoices,
     lpos,
     payments,
     purchase_requests,
     quotations,
+    repair_orders,
+    spare_parts,
     suppliers,
     tag_schemes,
     vendors,
+    warranties,
 )
 
 api_router = APIRouter()
@@ -46,6 +50,26 @@ api_router.include_router(
 )
 api_router.include_router(assets.router, prefix="/assets", tags=["assets"])
 api_router.include_router(vendors.router, prefix="/vendors", tags=["vendors"])
+api_router.include_router(
+    spare_parts.router,
+    prefix="/spare-parts",
+    tags=["spare-parts"],
+)
+api_router.include_router(
+    fault_reports.router,
+    prefix="/fault-reports",
+    tags=["fault-reports"],
+)
+api_router.include_router(
+    repair_orders.router,
+    prefix="/repair-orders",
+    tags=["repair-orders"],
+)
+api_router.include_router(
+    warranties.router,
+    prefix="/warranties",
+    tags=["warranties"],
+)
 api_router.include_router(
     purchase_requests.router,
     prefix="/purchase-requests",

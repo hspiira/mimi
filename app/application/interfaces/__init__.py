@@ -7,6 +7,7 @@ from app.application.interfaces.repositories import (
     IBudgetReservationRepository,
     IClaimRepository,
     IDeliveryNoteRepository,
+    IDomainEventRepository,
     IInvoiceRepository,
     ILpoRepository,
     IPaymentRepository,
@@ -17,6 +18,7 @@ from app.application.interfaces.repositories import (
 
 __all__ = [
     "IAuditLogRepository",
+    "IDomainEventRepository",
     "IBudgetRepository",
     "IBudgetReservationRepository",
     "IClaimRepository",

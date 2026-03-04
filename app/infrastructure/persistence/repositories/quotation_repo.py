@@ -4,11 +4,18 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.application.dtos.quotation import QuotationCreate, QuotationResult
+from app.domain.entities.quotation import Quotation as QuotationEntity
 from app.domain.enums import QuotationStatus
-from app.infrastructure.persistence.models.quotation import Quotation
+from app.infrastructure.persistence.mappers.quotation_mapper import (
+    quotation_to_entity,
+    update_quotation_orm_from_entity,
+)
+from app.infrastructure.persistence.models.quotation import (
+    Quotation as QuotationModel,
+)
 
 
-def _to_result(q: Quotation) -> QuotationResult:
+def _to_result(q: QuotationModel) -> QuotationResult:
     """Map ORM to DTO."""
     return QuotationResult(
         id=q.id,
@@ -31,24 +38,32 @@ class QuotationRepository:
     async def get_by_id(self, id: str) -> QuotationResult | None:
         """Return quotation by id or None."""
         result = await self._session.execute(
-            select(Quotation).where(Quotation.id == id)
+            select(QuotationModel).where(QuotationModel.id == id)
         )
         row = result.scalar_one_or_none()
         return _to_result(row) if row else None
 
+    async def get_entity_by_id(self, id: str) -> QuotationEntity | None:
+        """Return quotation as domain entity or None."""
+        result = await self._session.execute(
+            select(QuotationModel).where(QuotationModel.id == id)
+        )
+        row = result.scalar_one_or_none()
+        return quotation_to_entity(row) if row else None
+
     async def list_by_purchase_request_id(self, purchase_request_id: str) -> list[QuotationResult]:
         """Return all quotations for a purchase request."""
         result = await self._session.execute(
-            select(Quotation)
-            .where(Quotation.purchase_request_id == purchase_request_id)
-            .order_by(Quotation.created_at.desc())
+            select(QuotationModel)
+            .where(QuotationModel.purchase_request_id == purchase_request_id)
+            .order_by(QuotationModel.created_at.desc())
         )
         rows = result.scalars().all()
         return [_to_result(q) for q in rows]
 
     async def create(self, data: QuotationCreate) -> QuotationResult:
         """Create a quotation (status PENDING)."""
-        q = Quotation(
+        q = QuotationModel(
             purchase_request_id=data.purchase_request_id,
             supplier_id=data.supplier_id,
             amount_minor=data.amount_minor,
@@ -64,7 +79,7 @@ class QuotationRepository:
     ) -> QuotationResult | None:
         """Update status; return updated result or None if not found."""
         result = await self._session.execute(
-            select(Quotation).where(Quotation.id == id)
+            select(QuotationModel).where(QuotationModel.id == id)
         )
         row = result.scalar_one_or_none()
         if row is None:
@@ -73,12 +88,22 @@ class QuotationRepository:
         await self._session.flush()
         return _to_result(row)
 
+    async def update_from_entity(self, entity: QuotationEntity) -> None:
+        """Update persisted state from domain entity."""
+        result = await self._session.execute(
+            select(QuotationModel).where(QuotationModel.id == entity.id)
+        )
+        row = result.scalar_one_or_none()
+        if row is not None:
+            update_quotation_orm_from_entity(row, entity)
+            await self._session.flush()
+
     async def count_accepted_by_purchase_request_id(self, purchase_request_id: str) -> int:
         """Return count of accepted quotations for a purchase request."""
         result = await self._session.execute(
-            select(func.count(Quotation.id)).where(
-                Quotation.purchase_request_id == purchase_request_id,
-                Quotation.status == QuotationStatus.ACCEPTED.value,
+            select(func.count(QuotationModel.id)).where(
+                QuotationModel.purchase_request_id == purchase_request_id,
+                QuotationModel.status == QuotationStatus.ACCEPTED.value,
             )
         )
         return result.scalar() or 0

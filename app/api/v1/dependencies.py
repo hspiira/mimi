@@ -52,6 +52,9 @@ from app.infrastructure.persistence.repositories.budget_repo import (
     BudgetReservationRepository,
 )
 from app.infrastructure.persistence.repositories.claim_repo import ClaimRepository
+from app.infrastructure.persistence.repositories.domain_event_repo import (
+    DomainEventRepository,
+)
 from app.infrastructure.persistence.repositories.delivery_note_repo import (
     DeliveryNoteRepository,
 )
@@ -79,6 +82,7 @@ __all__ = [
     "get_purchase_request_repository_transactional",
     "get_create_purchase_request_use_case",
     "get_list_purchase_requests_use_case",
+    "get_domain_event_repository_transactional",
     "get_update_purchase_request_status_use_case",
     "get_quotation_repository",
     "get_quotation_repository_transactional",
@@ -223,9 +227,20 @@ def get_update_quotation_status_use_case(
         QuotationRepository,
         Depends(get_quotation_repository_transactional),
     ],
+    event_repo: Annotated[
+        DomainEventRepository,
+        Depends(get_domain_event_repository_transactional),
+    ],
 ) -> UpdateQuotationStatusUseCase:
     """Update quotation status use case (transactional)."""
-    return UpdateQuotationStatusUseCase(repo)
+    return UpdateQuotationStatusUseCase(repo, event_repo)
+
+
+async def get_domain_event_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> DomainEventRepository:
+    """Domain event repository (same transaction as aggregate updates)."""
+    return DomainEventRepository(session)
 
 
 def get_update_purchase_request_status_use_case(
@@ -237,9 +252,13 @@ def get_update_purchase_request_status_use_case(
         QuotationRepository,
         Depends(get_quotation_repository_transactional),
     ],
+    event_repo: Annotated[
+        DomainEventRepository,
+        Depends(get_domain_event_repository_transactional),
+    ],
 ) -> UpdatePurchaseRequestStatusUseCase:
     """Update purchase request status use case (transactional)."""
-    return UpdatePurchaseRequestStatusUseCase(repo, quotation_repo)
+    return UpdatePurchaseRequestStatusUseCase(repo, quotation_repo, event_repo)
 
 
 async def get_lpo_repository(

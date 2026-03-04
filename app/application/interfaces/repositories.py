@@ -12,14 +12,6 @@ from app.application.dtos.budget import (
     BudgetResult,
 )
 from app.application.dtos.claim import ClaimCreate, ClaimResult
-from app.application.dtos.audit_log import AuditLogEntry
-from app.application.dtos.budget import (
-    BudgetCreate,
-    BudgetReservationCreate,
-    BudgetReservationResult,
-    BudgetResult,
-)
-from app.application.dtos.claim import ClaimCreate, ClaimResult
 from app.application.dtos.delivery_note import DeliveryNoteCreate, DeliveryNoteResult
 from app.application.dtos.invoice import InvoiceCreate, InvoiceResult
 from app.application.dtos.lpo import LpoResult
@@ -27,7 +19,22 @@ from app.application.dtos.payment import PaymentCreate, PaymentResult
 from app.application.dtos.purchase_request import PurchaseRequestCreate, PurchaseRequestResult
 from app.application.dtos.quotation import QuotationCreate, QuotationResult
 from app.application.dtos.supplier import SupplierResult
+from app.domain.entities.budget import Budget as BudgetEntity
+from app.domain.entities.claim import Claim as ClaimEntity
+from app.domain.entities.invoice import Invoice as InvoiceEntity
+from app.domain.entities.lpo import Lpo as LpoEntity
+from app.domain.entities.purchase_request import PurchaseRequest as PurchaseRequestEntity
+from app.domain.entities.quotation import Quotation as QuotationEntity
+from app.domain.events import DomainEvent
 from app.domain.enums import PurchaseRequestStatus, QuotationStatus
+
+
+class IDomainEventRepository(Protocol):
+    """Protocol for domain event persistence (append-only, same transaction as aggregate)."""
+
+    async def add(self, event: DomainEvent) -> None:
+        """Persist a domain event. Must be called within the same transaction as aggregate update."""
+        ...
 
 
 class ISupplierRepository(Protocol):
@@ -65,6 +72,14 @@ class IPurchaseRequestRepository(Protocol):
         """Update status; return updated result or None if not found."""
         ...
 
+    async def get_entity_by_id(self, id: str) -> PurchaseRequestEntity | None:
+        """Return purchase request as domain entity or None."""
+        ...
+
+    async def update_from_entity(self, entity: PurchaseRequestEntity) -> None:
+        """Update persisted state from domain entity (e.g. after transition)."""
+        ...
+
 
 class IQuotationRepository(Protocol):
     """Protocol for quotation repository."""
@@ -89,6 +104,14 @@ class IQuotationRepository(Protocol):
         """Return count of accepted quotations for a purchase request."""
         ...
 
+    async def get_entity_by_id(self, id: str) -> QuotationEntity | None:
+        """Return quotation as domain entity or None."""
+        ...
+
+    async def update_from_entity(self, entity: QuotationEntity) -> None:
+        """Update persisted state from domain entity."""
+        ...
+
 
 class ILpoRepository(Protocol):
     """Protocol for LPO repository."""
@@ -111,6 +134,14 @@ class ILpoRepository(Protocol):
         currency: str,
     ) -> LpoResult:
         """Create an LPO (issued)."""
+        ...
+
+    async def get_entity_by_id(self, id: str) -> LpoEntity | None:
+        """Return LPO as domain entity or None."""
+        ...
+
+    async def update_from_entity(self, entity: LpoEntity) -> None:
+        """Update persisted state from domain entity."""
         ...
 
 
@@ -153,6 +184,14 @@ class IInvoiceRepository(Protocol):
         """Return total invoiced amount (minor units) for an LPO."""
         ...
 
+    async def get_entity_by_id(self, id: str) -> InvoiceEntity | None:
+        """Return invoice as domain entity or None."""
+        ...
+
+    async def update_from_entity(self, entity: InvoiceEntity) -> None:
+        """Update persisted state from domain entity."""
+        ...
+
 
 class IPaymentRepository(Protocol):
     """Protocol for payment repository."""
@@ -189,6 +228,14 @@ class IBudgetRepository(Protocol):
         """Create a budget."""
         ...
 
+    async def get_entity_by_id(self, id: str) -> BudgetEntity | None:
+        """Return budget as domain entity or None."""
+        ...
+
+    async def update_from_entity(self, entity: BudgetEntity) -> None:
+        """Update persisted state from domain entity."""
+        ...
+
 
 class IBudgetReservationRepository(Protocol):
     """Protocol for budget reservation repository."""
@@ -223,6 +270,14 @@ class IClaimRepository(Protocol):
 
     async def create(self, data: ClaimCreate) -> ClaimResult:
         """Create a claim."""
+        ...
+
+    async def get_entity_by_id(self, id: str) -> ClaimEntity | None:
+        """Return claim as domain entity or None."""
+        ...
+
+    async def update_from_entity(self, entity: ClaimEntity) -> None:
+        """Update persisted state from domain entity."""
         ...
 
 

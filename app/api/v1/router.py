@@ -18,6 +18,8 @@ from app.api.v1.endpoints import (
     invoices,
     lpos,
     payments,
+    procurement_invoices,
+    purchase_orders,
     purchase_requests,
     quotations,
     repair_orders,
@@ -74,6 +76,16 @@ api_router.include_router(
     purchase_requests.router,
     prefix="/purchase-requests",
     tags=["purchase-requests"],
+)
+api_router.include_router(
+    purchase_orders.router,
+    prefix="/purchase-orders",
+    tags=["purchase-orders"],
+)
+api_router.include_router(
+    procurement_invoices.router,
+    prefix="/procurement-invoices",
+    tags=["procurement-invoices"],
 )
 api_router.include_router(
     quotations.router,

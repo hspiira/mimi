@@ -41,6 +41,34 @@ from app.application.use_cases.purchase_request import (
     ListPurchaseRequestsUseCase,
     UpdatePurchaseRequestStatusUseCase,
 )
+from app.application.use_cases.purchase_request_line import (
+    CreatePurchaseRequestLineUseCase,
+    ListPurchaseRequestLinesUseCase,
+    UpdatePurchaseRequestLineUseCase,
+)
+from app.application.use_cases.approval import (
+    CreateApprovalUseCase,
+    ListApprovalsUseCase,
+)
+from app.application.use_cases.purchase_order import (
+    CreatePurchaseOrderUseCase,
+    CreatePurchaseOrderLineUseCase,
+    ListPurchaseOrdersUseCase,
+    ListPurchaseOrderLinesUseCase,
+    UpdatePurchaseOrderUseCase,
+    UpdatePurchaseOrderLineUseCase,
+)
+from app.application.use_cases.goods_receipt import (
+    CreateGoodsReceiptUseCase,
+    ListGoodsReceiptsUseCase,
+)
+from app.application.use_cases.procurement_invoice import (
+    CreateProcurementInvoiceUseCase,
+    CreateProcurementPaymentUseCase,
+    ListProcurementInvoicesUseCase,
+    ListProcurementPaymentsUseCase,
+    UpdateProcurementInvoiceUseCase,
+)
 from app.application.use_cases.quotation import (
     CreateQuotationUseCase,
     ListQuotationsByPurchaseRequestUseCase,
@@ -138,6 +166,22 @@ from app.infrastructure.persistence.repositories.lpo_repo import LpoRepository
 from app.infrastructure.persistence.repositories.payment_repo import PaymentRepository
 from app.infrastructure.persistence.repositories.purchase_request_repo import (
     PurchaseRequestRepository,
+)
+from app.infrastructure.persistence.repositories.purchase_request_line_repo import (
+    PurchaseRequestLineRepository,
+)
+from app.infrastructure.persistence.repositories.approval_repo import ApprovalRepository
+from app.infrastructure.persistence.repositories.purchase_order_repo import (
+    PurchaseOrderRepository,
+)
+from app.infrastructure.persistence.repositories.goods_receipt_repo import (
+    GoodsReceiptRepository,
+)
+from app.infrastructure.persistence.repositories.procurement_invoice_repo import (
+    ProcurementInvoiceRepository as ProcurementInvoiceRepositoryImpl,
+)
+from app.infrastructure.persistence.repositories.procurement_payment_repo import (
+    ProcurementPaymentRepository,
 )
 from app.infrastructure.persistence.repositories.quotation_repo import QuotationRepository
 from app.infrastructure.persistence.repositories.supplier_repo import SupplierRepository
@@ -710,6 +754,234 @@ def get_list_purchase_requests_use_case(
 ) -> ListPurchaseRequestsUseCase:
     """List purchase requests use case."""
     return ListPurchaseRequestsUseCase(repo)
+
+
+# ----- Purchase request lines -----
+async def get_purchase_request_line_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> PurchaseRequestLineRepository:
+    return PurchaseRequestLineRepository(session)
+
+
+async def get_purchase_request_line_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> PurchaseRequestLineRepository:
+    return PurchaseRequestLineRepository(session)
+
+
+def get_list_purchase_request_lines_use_case(
+    repo: Annotated[
+        PurchaseRequestLineRepository,
+        Depends(get_purchase_request_line_repository),
+    ],
+) -> ListPurchaseRequestLinesUseCase:
+    return ListPurchaseRequestLinesUseCase(repo)
+
+
+def get_create_purchase_request_line_use_case(
+    repo: Annotated[
+        PurchaseRequestLineRepository,
+        Depends(get_purchase_request_line_repository_transactional),
+    ],
+) -> CreatePurchaseRequestLineUseCase:
+    return CreatePurchaseRequestLineUseCase(repo)
+
+
+def get_update_purchase_request_line_use_case(
+    repo: Annotated[
+        PurchaseRequestLineRepository,
+        Depends(get_purchase_request_line_repository_transactional),
+    ],
+) -> UpdatePurchaseRequestLineUseCase:
+    return UpdatePurchaseRequestLineUseCase(repo)
+
+
+# ----- Approvals -----
+async def get_approval_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> ApprovalRepository:
+    return ApprovalRepository(session)
+
+
+async def get_approval_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> ApprovalRepository:
+    return ApprovalRepository(session)
+
+
+def get_list_approvals_use_case(
+    repo: Annotated[ApprovalRepository, Depends(get_approval_repository)],
+) -> ListApprovalsUseCase:
+    return ListApprovalsUseCase(repo)
+
+
+def get_create_approval_use_case(
+    repo: Annotated[
+        ApprovalRepository, Depends(get_approval_repository_transactional)
+    ],
+) -> CreateApprovalUseCase:
+    return CreateApprovalUseCase(repo)
+
+
+# ----- Purchase order -----
+async def get_purchase_order_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> PurchaseOrderRepository:
+    return PurchaseOrderRepository(session)
+
+
+async def get_purchase_order_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> PurchaseOrderRepository:
+    return PurchaseOrderRepository(session)
+
+
+def get_list_purchase_orders_use_case(
+    repo: Annotated[PurchaseOrderRepository, Depends(get_purchase_order_repository)],
+) -> ListPurchaseOrdersUseCase:
+    return ListPurchaseOrdersUseCase(repo)
+
+
+def get_create_purchase_order_use_case(
+    repo: Annotated[
+        PurchaseOrderRepository, Depends(get_purchase_order_repository_transactional)
+    ],
+) -> CreatePurchaseOrderUseCase:
+    return CreatePurchaseOrderUseCase(repo)
+
+
+def get_update_purchase_order_use_case(
+    repo: Annotated[
+        PurchaseOrderRepository, Depends(get_purchase_order_repository_transactional)
+    ],
+) -> UpdatePurchaseOrderUseCase:
+    return UpdatePurchaseOrderUseCase(repo)
+
+
+def get_list_purchase_order_lines_use_case(
+    repo: Annotated[PurchaseOrderRepository, Depends(get_purchase_order_repository)],
+) -> ListPurchaseOrderLinesUseCase:
+    return ListPurchaseOrderLinesUseCase(repo)
+
+
+def get_create_purchase_order_line_use_case(
+    repo: Annotated[
+        PurchaseOrderRepository, Depends(get_purchase_order_repository_transactional)
+    ],
+) -> CreatePurchaseOrderLineUseCase:
+    return CreatePurchaseOrderLineUseCase(repo)
+
+
+def get_update_purchase_order_line_use_case(
+    repo: Annotated[
+        PurchaseOrderRepository, Depends(get_purchase_order_repository_transactional)
+    ],
+) -> UpdatePurchaseOrderLineUseCase:
+    return UpdatePurchaseOrderLineUseCase(repo)
+
+
+# ----- Goods receipt -----
+async def get_goods_receipt_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> GoodsReceiptRepository:
+    return GoodsReceiptRepository(session)
+
+
+async def get_goods_receipt_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> GoodsReceiptRepository:
+    return GoodsReceiptRepository(session)
+
+
+def get_list_goods_receipts_use_case(
+    repo: Annotated[GoodsReceiptRepository, Depends(get_goods_receipt_repository)],
+) -> ListGoodsReceiptsUseCase:
+    return ListGoodsReceiptsUseCase(repo)
+
+
+def get_create_goods_receipt_use_case(
+    receipt_repo: Annotated[
+        GoodsReceiptRepository, Depends(get_goods_receipt_repository_transactional)
+    ],
+    order_repo: Annotated[
+        PurchaseOrderRepository, Depends(get_purchase_order_repository_transactional)
+    ],
+) -> CreateGoodsReceiptUseCase:
+    return CreateGoodsReceiptUseCase(receipt_repo, order_repo)
+
+
+# ----- Procurement invoice -----
+async def get_procurement_invoice_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> ProcurementInvoiceRepositoryImpl:
+    return ProcurementInvoiceRepositoryImpl(session)
+
+
+async def get_procurement_invoice_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> ProcurementInvoiceRepositoryImpl:
+    return ProcurementInvoiceRepositoryImpl(session)
+
+
+def get_list_procurement_invoices_use_case(
+    repo: Annotated[
+        ProcurementInvoiceRepositoryImpl,
+        Depends(get_procurement_invoice_repository),
+    ],
+) -> ListProcurementInvoicesUseCase:
+    return ListProcurementInvoicesUseCase(repo)
+
+
+def get_create_procurement_invoice_use_case(
+    repo: Annotated[
+        ProcurementInvoiceRepositoryImpl,
+        Depends(get_procurement_invoice_repository_transactional),
+    ],
+) -> CreateProcurementInvoiceUseCase:
+    return CreateProcurementInvoiceUseCase(repo)
+
+
+def get_update_procurement_invoice_use_case(
+    repo: Annotated[
+        ProcurementInvoiceRepositoryImpl,
+        Depends(get_procurement_invoice_repository_transactional),
+    ],
+) -> UpdateProcurementInvoiceUseCase:
+    return UpdateProcurementInvoiceUseCase(repo)
+
+
+async def get_procurement_payment_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> ProcurementPaymentRepository:
+    return ProcurementPaymentRepository(session)
+
+
+async def get_procurement_payment_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> ProcurementPaymentRepository:
+    return ProcurementPaymentRepository(session)
+
+
+def get_list_procurement_payments_use_case(
+    repo: Annotated[
+        ProcurementPaymentRepository,
+        Depends(get_procurement_payment_repository),
+    ],
+) -> ListProcurementPaymentsUseCase:
+    return ListProcurementPaymentsUseCase(repo)
+
+
+def get_create_procurement_payment_use_case(
+    payment_repo: Annotated[
+        ProcurementPaymentRepository,
+        Depends(get_procurement_payment_repository_transactional),
+    ],
+    invoice_repo: Annotated[
+        ProcurementInvoiceRepositoryImpl,
+        Depends(get_procurement_invoice_repository_transactional),
+    ],
+) -> CreateProcurementPaymentUseCase:
+    return CreateProcurementPaymentUseCase(payment_repo, invoice_repo)
 
 
 async def get_quotation_repository(

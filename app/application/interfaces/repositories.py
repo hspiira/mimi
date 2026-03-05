@@ -45,7 +45,31 @@ from app.application.dtos.delivery_note import DeliveryNoteCreate, DeliveryNoteR
 from app.application.dtos.invoice import InvoiceCreate, InvoiceResult
 from app.application.dtos.lpo import LpoResult
 from app.application.dtos.payment import PaymentCreate, PaymentResult
-from app.application.dtos.purchase_request import PurchaseRequestCreate, PurchaseRequestResult
+from app.application.dtos.purchase_request import (
+    ApprovalCreate,
+    ApprovalResult,
+    PurchaseRequestCreate,
+    PurchaseRequestLineCreate,
+    PurchaseRequestLineResult,
+    PurchaseRequestLineUpdate,
+    PurchaseRequestResult,
+)
+from app.application.dtos.purchase_order import (
+    PurchaseOrderCreate,
+    PurchaseOrderLineCreate,
+    PurchaseOrderLineResult,
+    PurchaseOrderLineUpdate,
+    PurchaseOrderResult,
+    PurchaseOrderUpdate,
+)
+from app.application.dtos.goods_receipt import GoodsReceiptCreate, GoodsReceiptResult
+from app.application.dtos.procurement_invoice import (
+    ProcurementInvoiceCreate,
+    ProcurementInvoiceResult,
+    ProcurementInvoiceUpdate,
+    ProcurementPaymentCreate,
+    ProcurementPaymentResult,
+)
 from app.application.dtos.quotation import QuotationCreate, QuotationResult
 from app.application.dtos.supplier import (
     SupplierCreate,
@@ -138,6 +162,148 @@ class IPurchaseRequestRepository(Protocol):
 
     async def update_from_entity(self, entity: PurchaseRequestEntity) -> None:
         """Update persisted state from domain entity (e.g. after transition)."""
+        ...
+
+
+class IPurchaseRequestLineRepository(Protocol):
+    """Protocol for purchase request line repository."""
+
+    async def get_by_id(self, id: str) -> PurchaseRequestLineResult | None:
+        """Return line by id or None."""
+        ...
+
+    async def list_by_purchase_request_id(
+        self, purchase_request_id: str
+    ) -> list[PurchaseRequestLineResult]:
+        """Return all lines for a purchase request."""
+        ...
+
+    async def create(self, data: PurchaseRequestLineCreate) -> PurchaseRequestLineResult:
+        """Create a line."""
+        ...
+
+    async def update(
+        self, id: str, data: PurchaseRequestLineUpdate
+    ) -> PurchaseRequestLineResult | None:
+        """Update line by id; return updated result or None if not found."""
+        ...
+
+
+class IApprovalRepository(Protocol):
+    """Protocol for approval repository."""
+
+    async def list_by_approvable(
+        self, approvable_type: str, approvable_id: str
+    ) -> list[ApprovalResult]:
+        """Return all approvals for an approvable entity."""
+        ...
+
+    async def create(self, data: ApprovalCreate) -> ApprovalResult:
+        """Create an approval."""
+        ...
+
+
+class IPurchaseOrderRepository(Protocol):
+    """Protocol for purchase order repository."""
+
+    async def get_by_id(self, id: str) -> PurchaseOrderResult | None:
+        """Return purchase order by id or None."""
+        ...
+
+    async def list(
+        self,
+        purchase_request_id: str | None = None,
+        vendor_id: str | None = None,
+    ) -> list[PurchaseOrderResult]:
+        """Return POs, optionally filtered by purchase_request_id or vendor_id."""
+        ...
+
+    async def create(self, data: PurchaseOrderCreate) -> PurchaseOrderResult:
+        """Create a purchase order."""
+        ...
+
+    async def update(
+        self, id: str, data: PurchaseOrderUpdate
+    ) -> PurchaseOrderResult | None:
+        """Update PO by id; return updated result or None if not found."""
+        ...
+
+    async def list_lines(
+        self, purchase_order_id: str
+    ) -> list[PurchaseOrderLineResult]:
+        """Return all lines for a purchase order."""
+        ...
+
+    async def get_line_by_id(self, line_id: str) -> PurchaseOrderLineResult | None:
+        """Return line by id or None."""
+        ...
+
+    async def create_line(
+        self, purchase_order_id: str, data: PurchaseOrderLineCreate
+    ) -> PurchaseOrderLineResult:
+        """Create a line on a purchase order."""
+        ...
+
+    async def update_line(
+        self, line_id: str, data: PurchaseOrderLineUpdate
+    ) -> PurchaseOrderLineResult | None:
+        """Update line by id; return updated result or None if not found."""
+        ...
+
+
+class IGoodsReceiptRepository(Protocol):
+    """Protocol for goods receipt repository."""
+
+    async def get_by_id(self, id: str) -> GoodsReceiptResult | None:
+        """Return goods receipt by id or None."""
+        ...
+
+    async def list_by_purchase_order_id(
+        self, purchase_order_id: str
+    ) -> list[GoodsReceiptResult]:
+        """Return all receipts for a purchase order."""
+        ...
+
+    async def create(self, data: GoodsReceiptCreate) -> GoodsReceiptResult:
+        """Create a goods receipt with lines."""
+        ...
+
+
+class IProcurementInvoiceRepository(Protocol):
+    """Protocol for procurement invoice repository."""
+
+    async def get_by_id(self, id: str) -> ProcurementInvoiceResult | None:
+        """Return procurement invoice by id or None."""
+        ...
+
+    async def list_by_purchase_order_id(
+        self, purchase_order_id: str
+    ) -> list[ProcurementInvoiceResult]:
+        """Return all invoices for a purchase order."""
+        ...
+
+    async def create(self, data: ProcurementInvoiceCreate) -> ProcurementInvoiceResult:
+        """Create a procurement invoice with lines."""
+        ...
+
+    async def update(
+        self, id: str, data: ProcurementInvoiceUpdate
+    ) -> ProcurementInvoiceResult | None:
+        """Update invoice (status, paid_amount, notes); return result or None."""
+        ...
+
+
+class IProcurementPaymentRepository(Protocol):
+    """Protocol for procurement payment repository."""
+
+    async def list_by_invoice_id(
+        self, procurement_invoice_id: str
+    ) -> list[ProcurementPaymentResult]:
+        """Return all payments for a procurement invoice."""
+        ...
+
+    async def create(self, data: ProcurementPaymentCreate) -> ProcurementPaymentResult:
+        """Create a procurement payment."""
         ...
 
 

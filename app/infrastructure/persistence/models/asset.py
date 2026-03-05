@@ -41,9 +41,9 @@ class Asset(CuidMixin, TimestampMixin, Base):
         nullable=True,
         index=True,
     )
-    supplier_id: Mapped[str | None] = mapped_column(
+    vendor_id: Mapped[str | None] = mapped_column(
         String,
-        ForeignKey("supplier.id", ondelete="SET NULL"),
+        ForeignKey("vendor.id", ondelete="SET NULL"),
         nullable=True,
         index=True,
     )

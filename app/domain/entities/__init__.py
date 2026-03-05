@@ -8,7 +8,6 @@ from app.domain.entities.lpo import Lpo
 from app.domain.entities.payment import Payment
 from app.domain.entities.purchase_request import PurchaseRequest
 from app.domain.entities.quotation import Quotation
-from app.domain.entities.supplier import Supplier
 
 __all__ = [
     "Budget",
@@ -20,5 +19,4 @@ __all__ = [
     "Payment",
     "PurchaseRequest",
     "Quotation",
-    "Supplier",
 ]

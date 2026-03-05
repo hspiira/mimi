@@ -116,7 +116,7 @@ class AssetCreate(BaseModel):
     condition: str | None = Field(None, max_length=32)
     tag_scheme_id: str | None = None
     lpo_id: str | None = None
-    supplier_id: str | None = None
+    vendor_id: str | None = None
     purchase_price_amount: float | None = None
     purchase_price_currency: str | None = Field(None, max_length=3)
     purchase_date: datetime | None = None
@@ -154,7 +154,7 @@ class AssetUpdate(BaseModel):
     condition: str | None = Field(None, max_length=32)
     tag_scheme_id: str | None = None
     lpo_id: str | None = None
-    supplier_id: str | None = None
+    vendor_id: str | None = None
     purchase_price_amount: float | None = None
     purchase_price_currency: str | None = Field(None, max_length=3)
     purchase_date: datetime | None = None
@@ -195,7 +195,7 @@ class AssetResponse(BaseModel):
     condition: str | None
     tag_scheme_id: str | None
     lpo_id: str | None
-    supplier_id: str | None
+    vendor_id: str | None
     purchase_price_amount: float | None
     purchase_price_currency: str | None
     purchase_date: datetime | None

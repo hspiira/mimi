@@ -85,11 +85,6 @@ from app.application.use_cases.auth import (
     LogoutAllUseCase,
     LogoutUseCase,
 )
-from app.application.use_cases.supplier import (
-    CreateSupplierUseCase,
-    ListSuppliersUseCase,
-    UpdateSupplierUseCase,
-)
 from app.application.use_cases.branch import (
     CreateBranchUseCase,
     ListBranchesUseCase,
@@ -232,7 +227,6 @@ from app.infrastructure.persistence.repositories.procurement_payment_repo import
     ProcurementPaymentRepository,
 )
 from app.infrastructure.persistence.repositories.quotation_repo import QuotationRepository
-from app.infrastructure.persistence.repositories.supplier_repo import SupplierRepository
 from app.infrastructure.persistence.repositories.branch_repo import BranchRepository
 from app.infrastructure.persistence.repositories.cost_center_repo import (
     CostCenterRepository,
@@ -285,11 +279,6 @@ __all__ = [
     "get_settings_dep",
     "get_db",
     "get_db_transactional",
-    "get_supplier_repository",
-    "get_supplier_repository_transactional",
-    "get_create_supplier_use_case",
-    "get_list_suppliers_use_case",
-    "get_update_supplier_use_case",
     "get_purchase_request_repository",
     "get_purchase_request_repository_transactional",
     "get_create_purchase_request_use_case",
@@ -352,44 +341,6 @@ __all__ = [
 def get_settings_dep() -> Settings:
     """Dependency that returns application settings."""
     return get_settings()
-
-
-async def get_supplier_repository(
-    session: Annotated[AsyncSession, Depends(get_db)],
-) -> SupplierRepository:
-    """Supplier repository for read operations."""
-    return SupplierRepository(session)
-
-
-async def get_supplier_repository_transactional(
-    session: Annotated[AsyncSession, Depends(get_db_transactional)],
-) -> SupplierRepository:
-    """Supplier repository for write operations (same transaction)."""
-    return SupplierRepository(session)
-
-
-def get_create_supplier_use_case(
-    repo: Annotated[SupplierRepository, Depends(get_supplier_repository_transactional)],
-) -> CreateSupplierUseCase:
-    """Create supplier use case (transactional)."""
-    return CreateSupplierUseCase(repo)
-
-
-def get_list_suppliers_use_case(
-    repo: Annotated[SupplierRepository, Depends(get_supplier_repository)],
-) -> ListSuppliersUseCase:
-    """List suppliers use case."""
-    return ListSuppliersUseCase(repo)
-
-
-def get_update_supplier_use_case(
-    repo: Annotated[
-        SupplierRepository,
-        Depends(get_supplier_repository_transactional),
-    ],
-) -> UpdateSupplierUseCase:
-    """Update supplier use case (transactional)."""
-    return UpdateSupplierUseCase(repo)
 
 
 async def get_branch_repository(

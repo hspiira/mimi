@@ -29,7 +29,6 @@ from app.infrastructure.persistence.mappers.quotation_mapper import (
     quotation_to_entity,
     update_quotation_orm_from_entity,
 )
-from app.infrastructure.persistence.mappers.supplier_mapper import supplier_to_entity
 
 __all__ = [
     "purchase_request_to_entity",
@@ -47,5 +46,4 @@ __all__ = [
     "update_budget_orm_from_entity",
     "claim_to_entity",
     "update_claim_orm_from_entity",
-    "supplier_to_entity",
 ]

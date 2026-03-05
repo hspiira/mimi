@@ -20,7 +20,7 @@ def _to_result(q: QuotationModel) -> QuotationResult:
     return QuotationResult(
         id=q.id,
         purchase_request_id=q.purchase_request_id,
-        supplier_id=q.supplier_id,
+        vendor_id=q.vendor_id,
         amount_minor=q.amount_minor,
         currency=q.currency,
         status=QuotationStatus(q.status),
@@ -65,7 +65,7 @@ class QuotationRepository:
         """Create a quotation (status PENDING)."""
         q = QuotationModel(
             purchase_request_id=data.purchase_request_id,
-            supplier_id=data.supplier_id,
+            vendor_id=data.vendor_id,
             amount_minor=data.amount_minor,
             currency=data.currency,
             status=QuotationStatus.PENDING.value,

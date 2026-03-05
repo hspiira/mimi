@@ -38,9 +38,9 @@ class Lpo(CuidMixin, TimestampMixin, Base):
         nullable=False,
         index=True,
     )
-    supplier_id: Mapped[str] = mapped_column(
+    vendor_id: Mapped[str] = mapped_column(
         String,
-        ForeignKey("supplier.id", ondelete="RESTRICT"),
+        ForeignKey("vendor.id", ondelete="RESTRICT"),
         nullable=False,
         index=True,
     )

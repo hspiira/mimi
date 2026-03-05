@@ -79,7 +79,6 @@ from app.infrastructure.persistence.models.spare_part import SparePart
 from app.infrastructure.persistence.models.spare_part_movement import (
     SparePartMovement,
 )
-from app.infrastructure.persistence.models.supplier import Supplier
 from app.infrastructure.persistence.models.tag_scheme import TagScheme
 from app.infrastructure.persistence.models.user import User
 from app.infrastructure.persistence.models.vendor import Vendor
@@ -139,7 +138,6 @@ __all__ = [
     "Session",
     "SparePart",
     "SparePartMovement",
-    "Supplier",
     "TagScheme",
     "User",
     "Vendor",

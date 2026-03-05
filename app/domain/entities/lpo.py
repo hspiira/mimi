@@ -25,7 +25,7 @@ class Lpo:
     lpo_number: LpoNumber
     quotation_id: str
     purchase_request_id: str
-    supplier_id: str
+    vendor_id: str
     amount: Money
     status: LpoStatus
     issued_at: datetime | None

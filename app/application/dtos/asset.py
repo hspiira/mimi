@@ -86,7 +86,7 @@ class AssetResult:
     condition: str | None
     tag_scheme_id: str | None
     lpo_id: str | None
-    supplier_id: str | None
+    vendor_id: str | None
     purchase_price_amount: float | None
     purchase_price_currency: str | None
     purchase_date: datetime | None
@@ -128,7 +128,7 @@ class AssetCreate:
     condition: str | None = None
     tag_scheme_id: str | None = None
     lpo_id: str | None = None
-    supplier_id: str | None = None
+    vendor_id: str | None = None
     purchase_price_amount: float | None = None
     purchase_price_currency: str | None = None
     purchase_date: datetime | None = None
@@ -167,7 +167,7 @@ class AssetUpdate:
     condition: str | None = None
     tag_scheme_id: str | None = None
     lpo_id: str | None = None
-    supplier_id: str | None = None
+    vendor_id: str | None = None
     purchase_price_amount: float | None = None
     purchase_price_currency: str | None = None
     purchase_date: datetime | None = None

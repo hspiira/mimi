@@ -75,11 +75,6 @@ from app.application.dtos.procurement_invoice import (
     ProcurementPaymentResult,
 )
 from app.application.dtos.quotation import QuotationCreate, QuotationResult
-from app.application.dtos.supplier import (
-    SupplierCreate,
-    SupplierResult,
-    SupplierUpdate,
-)
 from app.application.dtos.user import UserLoginData, UserResult
 from app.application.dtos.vendor import VendorCreate, VendorResult, VendorUpdate
 from app.application.dtos.fault_report import (
@@ -145,28 +140,6 @@ class IDomainEventRepository(Protocol):
 
     async def add(self, event: DomainEvent) -> None:
         """Persist a domain event. Must be called within the same transaction as aggregate update."""
-        ...
-
-
-class ISupplierRepository(Protocol):
-    """Protocol for supplier repository."""
-
-    async def get_by_id(self, id: str) -> SupplierResult | None:
-        """Return supplier by id or None."""
-        ...
-
-    async def list(self) -> list[SupplierResult]:
-        """Return all suppliers."""
-        ...
-
-    async def create(self, data: SupplierCreate) -> SupplierResult:
-        """Create a supplier and return the result."""
-        ...
-
-    async def update(
-        self, id: str, data: SupplierUpdate
-    ) -> SupplierResult | None:
-        """Update supplier by id; return updated result or None if not found."""
         ...
 
 
@@ -388,7 +361,7 @@ class ILpoRepository(Protocol):
         lpo_number: str,
         quotation_id: str,
         purchase_request_id: str,
-        supplier_id: str,
+        vendor_id: str,
         amount_minor: int,
         currency: str,
     ) -> LpoResult:

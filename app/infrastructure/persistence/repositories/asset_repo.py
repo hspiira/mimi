@@ -54,7 +54,7 @@ def _to_result(a: Asset) -> AssetResult:
         condition=a.condition,
         tag_scheme_id=a.tag_scheme_id,
         lpo_id=a.lpo_id,
-        supplier_id=a.supplier_id,
+        vendor_id=a.vendor_id,
         purchase_price_amount=_float(a.purchase_price_amount),
         purchase_price_currency=a.purchase_price_currency,
         purchase_date=a.purchase_date,
@@ -174,7 +174,7 @@ class AssetRepository:
             condition=data.condition,
             tag_scheme_id=data.tag_scheme_id,
             lpo_id=data.lpo_id,
-            supplier_id=data.supplier_id,
+            vendor_id=data.vendor_id,
             purchase_price_amount=data.purchase_price_amount,
             purchase_price_currency=data.purchase_price_currency,
             purchase_date=data.purchase_date,
@@ -229,8 +229,8 @@ class AssetRepository:
             row.tag_scheme_id = data.tag_scheme_id
         if data.lpo_id is not None:
             row.lpo_id = data.lpo_id
-        if data.supplier_id is not None:
-            row.supplier_id = data.supplier_id
+        if data.vendor_id is not None:
+            row.vendor_id = data.vendor_id
         if data.purchase_price_amount is not None:
             row.purchase_price_amount = data.purchase_price_amount
         if data.purchase_price_currency is not None:

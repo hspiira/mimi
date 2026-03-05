@@ -13,7 +13,7 @@ def lpo_to_entity(model: LpoModel) -> LpoEntity:
         lpo_number=LpoNumber.parse(model.lpo_number),
         quotation_id=model.quotation_id,
         purchase_request_id=model.purchase_request_id,
-        supplier_id=model.supplier_id,
+        vendor_id=model.vendor_id,
         amount=Money(currency=model.currency, amount_minor=model.amount_minor),
         status=LpoStatus(model.status),
         issued_at=model.issued_at,

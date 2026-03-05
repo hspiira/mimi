@@ -49,7 +49,7 @@ class IssueLpoUseCase:
             lpo_number=lpo_number,
             quotation_id=quotation_id,
             purchase_request_id=quotation.purchase_request_id,
-            supplier_id=quotation.supplier_id,
+            vendor_id=quotation.vendor_id,
             amount_minor=quotation.amount_minor,
             currency=quotation.currency,
         )

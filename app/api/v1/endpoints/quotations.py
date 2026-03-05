@@ -33,7 +33,7 @@ def _to_response(dto: QuotationResult) -> QuotationResponse:
     return QuotationResponse(
         id=dto.id,
         purchase_request_id=dto.purchase_request_id,
-        supplier_id=dto.supplier_id,
+        vendor_id=dto.vendor_id,
         amount_minor=dto.amount_minor,
         currency=dto.currency,
         status=dto.status,
@@ -66,7 +66,7 @@ async def create_quotation(
     dto = await use_case.execute(
         CreateDTO(
             purchase_request_id=body.purchase_request_id,
-            supplier_id=body.supplier_id,
+            vendor_id=body.vendor_id,
             amount_minor=body.amount_minor,
             currency=body.currency,
         )

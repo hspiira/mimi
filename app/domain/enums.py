@@ -83,28 +83,6 @@ class DisposalMethod(str, Enum):
 
 
 # ---------------------------------------------------------------------------
-# Supplier
-# ---------------------------------------------------------------------------
-
-
-class SupplierStatus(str, Enum):
-    """Supplier master data status.
-
-    ACTIVE: can be used in quotations and LPOs.
-    SUSPENDED: retained for history but should not be used for new business.
-    """
-
-    ACTIVE = "active"
-    SUSPENDED = "suspended"
-
-
-SUPPLIER_STATUS_TRANSITIONS: dict[SupplierStatus, set[SupplierStatus]] = {
-    SupplierStatus.ACTIVE: {SupplierStatus.SUSPENDED},
-    SupplierStatus.SUSPENDED: {SupplierStatus.ACTIVE},
-}
-
-
-# ---------------------------------------------------------------------------
 # Quotation
 # ---------------------------------------------------------------------------
 
@@ -499,8 +477,6 @@ __all__ = [
     "AssetType",
     "CustodyType",
     "DisposalMethod",
-    "SupplierStatus",
-    "SUPPLIER_STATUS_TRANSITIONS",
     "QuotationStatus",
     "QUOTATION_STATUS_TRANSITIONS",
     "PurchaseRequestStatus",

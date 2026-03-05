@@ -11,7 +11,7 @@ class QuotationCreate(BaseModel):
     """Request body for creating a quotation."""
 
     purchase_request_id: str
-    supplier_id: str
+    vendor_id: str
     amount_minor: int
     currency: str
 
@@ -29,7 +29,7 @@ class QuotationResponse(BaseModel):
 
     id: str
     purchase_request_id: str
-    supplier_id: str
+    vendor_id: str
     amount_minor: int
     currency: str
     status: QuotationStatus

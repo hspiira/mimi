@@ -15,7 +15,6 @@ from app.application.interfaces.repositories import (
     IPaymentRepository,
     IPurchaseRequestRepository,
     IQuotationRepository,
-    ISupplierRepository,
     IUserRepository,
 )
 from app.application.interfaces.session_store import ISessionStore
@@ -36,6 +35,5 @@ __all__ = [
     "IPurchaseRequestRepository",
     "IQuotationRepository",
     "ISessionStore",
-    "ISupplierRepository",
     "IUserRepository",
 ]

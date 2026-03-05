@@ -14,7 +14,7 @@ class LpoResult:
     lpo_number: str
     quotation_id: str
     purchase_request_id: str
-    supplier_id: str
+    vendor_id: str
     amount_minor: int
     currency: str
     status: LpoStatus

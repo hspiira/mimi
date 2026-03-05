@@ -45,11 +45,6 @@ from app.application.dtos.purchase_request import (
     PurchaseRequestResult,
 )
 from app.application.dtos.quotation import QuotationCreate, QuotationResult
-from app.application.dtos.supplier import (
-    SupplierCreate,
-    SupplierResult,
-    SupplierUpdate,
-)
 from app.application.dtos.user import UserResult
 from app.application.dtos.vendor import (
     VendorCreate,
@@ -98,9 +93,6 @@ __all__ = [
     "PurchaseRequestResult",
     "QuotationCreate",
     "QuotationResult",
-    "SupplierCreate",
-    "SupplierResult",
-    "SupplierUpdate",
     "TagSchemeCreate",
     "TagSchemeResult",
     "TagSchemeUpdate",

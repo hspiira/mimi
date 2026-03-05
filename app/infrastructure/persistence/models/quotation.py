@@ -8,7 +8,7 @@ from app.infrastructure.persistence.models.mixins import CuidMixin, TimestampMix
 
 
 class Quotation(CuidMixin, TimestampMixin, Base):
-    """Quotation table. Links purchase request and supplier with amount and status."""
+    """Quotation table. Links purchase request and vendor with amount and status."""
 
     __tablename__ = "quotation"
 
@@ -18,9 +18,9 @@ class Quotation(CuidMixin, TimestampMixin, Base):
         nullable=False,
         index=True,
     )
-    supplier_id: Mapped[str] = mapped_column(
+    vendor_id: Mapped[str] = mapped_column(
         String,
-        ForeignKey("supplier.id", ondelete="RESTRICT"),
+        ForeignKey("vendor.id", ondelete="RESTRICT"),
         nullable=False,
         index=True,
     )

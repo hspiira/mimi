@@ -67,7 +67,7 @@ def test_quotation_accept_emits_event() -> None:
     q = Quotation(
         id="q1",
         purchase_request_id="pr1",
-        supplier_id="s1",
+        vendor_id="s1",
         amount=m,
         status=QuotationStatus.PENDING,
     )
@@ -83,7 +83,7 @@ def test_quotation_reject_no_event() -> None:
     q = Quotation(
         id="q1",
         purchase_request_id="pr1",
-        supplier_id="s1",
+        vendor_id="s1",
         amount=m,
         status=QuotationStatus.PENDING,
     )
@@ -102,7 +102,7 @@ def test_lpo_validate_delivery_total_ok() -> None:
         lpo_number=ln,
         quotation_id="q1",
         purchase_request_id="pr1",
-        supplier_id="s1",
+        vendor_id="s1",
         amount=amount,
         status=LpoStatus.ISSUED,
         issued_at=None,
@@ -120,7 +120,7 @@ def test_lpo_validate_delivery_total_exceeds_raises() -> None:
         lpo_number=ln,
         quotation_id="q1",
         purchase_request_id="pr1",
-        supplier_id="s1",
+        vendor_id="s1",
         amount=amount,
         status=LpoStatus.ISSUED,
         issued_at=None,

@@ -13,7 +13,7 @@ def quotation_to_entity(model: QuotationModel) -> QuotationEntity:
     return QuotationEntity(
         id=model.id,
         purchase_request_id=model.purchase_request_id,
-        supplier_id=model.supplier_id,
+        vendor_id=model.vendor_id,
         amount=Money(currency=model.currency, amount_minor=model.amount_minor),
         status=QuotationStatus(model.status),
     )

@@ -1,4 +1,4 @@
-"""Quotation domain entity. Links purchase request and supplier with amount and status."""
+"""Quotation domain entity. Links purchase request and vendor with amount and status."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from app.domain.value_objects import Money
 
 @dataclass(frozen=True, slots=True)
 class Quotation:
-    """Quotation: supplier offer for a purchase request.
+    """Quotation: vendor offer for a purchase request.
 
     Status: PENDING → ACCEPTED or REJECTED. Exactly one accepted quotation
     is required before an LPO can be issued for that request.
@@ -25,7 +25,7 @@ class Quotation:
 
     id: str
     purchase_request_id: str
-    supplier_id: str
+    vendor_id: str
     amount: Money
     status: QuotationStatus
 

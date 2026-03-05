@@ -28,7 +28,6 @@ from app.api.v1.endpoints import (
     quotations,
     repair_orders,
     spare_parts,
-    suppliers,
     tag_schemes,
     vendor_contracts,
     vendors,
@@ -39,7 +38,6 @@ api_router = APIRouter()
 
 api_router.include_router(health.router, prefix="/health", tags=["health"])
 api_router.include_router(auth.router, prefix="/auth", tags=["auth"])
-api_router.include_router(suppliers.router, prefix="/suppliers", tags=["suppliers"])
 api_router.include_router(branches.router, prefix="/branches", tags=["branches"])
 api_router.include_router(
     cost_centers.router, prefix="/cost-centers", tags=["cost-centers"]

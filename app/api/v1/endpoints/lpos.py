@@ -25,7 +25,7 @@ def _to_response(dto: LpoResult) -> LpoResponse:
         lpo_number=dto.lpo_number,
         quotation_id=dto.quotation_id,
         purchase_request_id=dto.purchase_request_id,
-        supplier_id=dto.supplier_id,
+        vendor_id=dto.vendor_id,
         amount_minor=dto.amount_minor,
         currency=dto.currency,
         status=dto.status,

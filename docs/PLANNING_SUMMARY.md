@@ -228,13 +228,20 @@ Reports must:
 
 ## 13. Deployment Direction
 
-Decision required:
+Chosen option: **Option C — Monorepo, separate deploy**.
 
-- **Option A:** Backend-only API (frontend separate repo).
-- **Option B:** Monolith (API + SPA in same repo).
-- **Option C:** Monorepo, separate deploy.
+- This repository contains both:
+  - The FastAPI backend under `app/` (served by `main.py` on port 8000 in development).
+  - The TanStack Start React frontend under `frontend/` (Vite dev server on port 3000 in development).
+- In development:
+  - Backend: `uv run python main.py` → `http://localhost:8000`
+  - Frontend: `cd frontend && pnpm dev` → `http://localhost:3000`
+  - The frontend dev server proxies `/api` to `http://localhost:8000` (see `frontend/vite.config.ts`), so API calls use relative URLs like `/api/v1/...`.
+- In production:
+  - The backend and frontend are **built and deployed as separate artifacts**.
+  - The frontend is deployed as a static app (e.g. to Netlify/Vercel/CloudFront) that calls the deployed FastAPI API via a configurable API base URL.
 
-Choice must be documented in README + ARCHITECTURE.
+README and ARCHITECTURE document this choice and how to run both sides.
 
 ---
 

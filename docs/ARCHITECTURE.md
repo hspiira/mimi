@@ -43,13 +43,12 @@ All mutations are transactional. Money uses a value object (currency + minor uni
 
 ## Deployment direction
 
-**Decision required** (see [PLANNING_SUMMARY.md](PLANNING_SUMMARY.md) §13):
+Mimi uses **Option C: Monorepo, separate deploy** (see [PLANNING_SUMMARY.md](PLANNING_SUMMARY.md) §13):
 
-- **Option A:** Backend-only API; frontend in a separate repo.
-- **Option B:** Monolith; API + SPA in same repo (e.g. `frontend/`), FastAPI serves SPA in production.
-- **Option C:** Monorepo; API and frontend build/deploy separately.
-
-Once chosen, document in README and here. Current state: **TBD**.
+- **Backend:** FastAPI app under `app/`, run via `uv run python main.py` (port 8000 in development). Deployed as an API service.
+- **Frontend:** TanStack Start React app under `frontend/`, run via `pnpm dev` (port 3000 in development). Built with Vite and deployed as a static app.
+- **Dev wiring:** `frontend/vite.config.ts` proxies `/api` to `http://localhost:8000`, so frontend code calls `/api/v1/...` without hard-coding host/port.
+- **Production wiring:** Frontend uses a configurable API base URL (e.g. environment variable) to reach the deployed FastAPI API.
 
 ## Non-goals (Phase 1)
 

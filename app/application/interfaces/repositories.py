@@ -24,10 +24,14 @@ from app.application.dtos.asset_category import (
 from app.application.dtos.audit_log import AuditLogEntry
 from app.application.dtos.branch import BranchCreate, BranchResult, BranchUpdate
 from app.application.dtos.budget import (
+    BudgetConsumptionCreate,
+    BudgetConsumptionResult,
     BudgetCreate,
     BudgetReservationCreate,
     BudgetReservationResult,
     BudgetResult,
+    CostTrackingBreakdownCreate,
+    CostTrackingBreakdownResult,
 )
 from app.application.dtos.claim import ClaimCreate, ClaimResult
 from app.application.dtos.cost_center import (
@@ -97,6 +101,35 @@ from app.application.dtos.spare_part import (
     SparePartUpdate,
 )
 from app.application.dtos.warranty import WarrantyCreate, WarrantyResult, WarrantyUpdate
+from app.application.dtos.insurance import (
+    InsurancePolicyAssetCreate,
+    InsurancePolicyAssetResult,
+    InsurancePolicyCreate,
+    InsurancePolicyResult,
+    InsurancePolicyUpdate,
+    InsuranceEndorsementCreate,
+    InsuranceEndorsementResult,
+    InsuranceClaimCreate,
+    InsuranceClaimResult,
+    InsuranceClaimUpdate,
+    InsuranceClaimPayoutCreate,
+    InsuranceClaimPayoutResult,
+)
+from app.application.dtos.compliance_check import (
+    ComplianceCheckCreate,
+    ComplianceCheckResult,
+)
+from app.application.dtos.vendor_contract import (
+    VendorContractCreate,
+    VendorContractResult,
+    VendorContractUpdate,
+    VendorSLACreate,
+    VendorSLAResult,
+    VendorSLAInstanceCreate,
+    VendorSLAInstanceResult,
+    VendorPerformanceMetricCreate,
+    VendorPerformanceMetricResult,
+)
 from app.domain.entities.budget import Budget as BudgetEntity
 from app.domain.entities.claim import Claim as ClaimEntity
 from app.domain.entities.invoice import Invoice as InvoiceEntity
@@ -483,6 +516,30 @@ class IBudgetReservationRepository(Protocol):
         ...
 
 
+class IBudgetConsumptionRepository(Protocol):
+    async def list_by_budget_id(
+        self, budget_id: str
+    ) -> list[BudgetConsumptionResult]:
+        ...
+    async def create(self, data: BudgetConsumptionCreate) -> BudgetConsumptionResult:
+        ...
+
+
+class ICostTrackingBreakdownRepository(Protocol):
+    async def list_by_asset_id(
+        self, asset_id: str
+    ) -> list[CostTrackingBreakdownResult]:
+        ...
+    async def list_by_purchase_order_line_id(
+        self, purchase_order_line_id: str
+    ) -> list[CostTrackingBreakdownResult]:
+        ...
+    async def create(
+        self, data: CostTrackingBreakdownCreate
+    ) -> CostTrackingBreakdownResult:
+        ...
+
+
 class IClaimRepository(Protocol):
     """Protocol for claim repository."""
 
@@ -720,6 +777,124 @@ class IVendorRepository(Protocol):
         ...
 
     async def update(self, id: str, data: VendorUpdate) -> VendorResult | None:
+        ...
+
+
+class IInsurancePolicyRepository(Protocol):
+    async def get_by_id(self, id: str) -> InsurancePolicyResult | None:
+        ...
+    async def list(
+        self,
+        insurer_vendor_id: str | None = None,
+        status: str | None = None,
+    ) -> list[InsurancePolicyResult]:
+        ...
+    async def create(self, data: InsurancePolicyCreate) -> InsurancePolicyResult:
+        ...
+    async def update(
+        self, id: str, data: InsurancePolicyUpdate
+    ) -> InsurancePolicyResult | None:
+        ...
+    async def list_assets(
+        self, insurance_policy_id: str
+    ) -> list[InsurancePolicyAssetResult]:
+        ...
+    async def create_asset(
+        self, data: InsurancePolicyAssetCreate
+    ) -> InsurancePolicyAssetResult:
+        ...
+    async def list_endorsements(
+        self, insurance_policy_id: str
+    ) -> list[InsuranceEndorsementResult]:
+        ...
+    async def create_endorsement(
+        self, data: InsuranceEndorsementCreate
+    ) -> InsuranceEndorsementResult:
+        ...
+
+
+class IInsuranceClaimRepository(Protocol):
+    async def get_by_id(self, id: str) -> InsuranceClaimResult | None:
+        ...
+    async def list(
+        self,
+        insurance_policy_id: str | None = None,
+        status: str | None = None,
+    ) -> list[InsuranceClaimResult]:
+        ...
+    async def create(self, data: InsuranceClaimCreate) -> InsuranceClaimResult:
+        ...
+    async def update(
+        self, id: str, data: InsuranceClaimUpdate
+    ) -> InsuranceClaimResult | None:
+        ...
+    async def list_payouts(
+        self, insurance_claim_id: str
+    ) -> list[InsuranceClaimPayoutResult]:
+        ...
+    async def create_payout(
+        self, data: InsuranceClaimPayoutCreate
+    ) -> InsuranceClaimPayoutResult:
+        ...
+
+
+class IComplianceCheckRepository(Protocol):
+    async def list(
+        self,
+        entity_type: str | None = None,
+        entity_id: str | None = None,
+    ) -> list[ComplianceCheckResult]:
+        ...
+    async def create(self, data: ComplianceCheckCreate) -> ComplianceCheckResult:
+        ...
+
+
+class IVendorContractRepository(Protocol):
+    async def get_by_id(self, id: str) -> VendorContractResult | None:
+        ...
+    async def get_sla_by_id(self, id: str) -> VendorSLAResult | None:
+        ...
+    async def list(
+        self,
+        vendor_id: str | None = None,
+        status: str | None = None,
+    ) -> list[VendorContractResult]:
+        ...
+    async def create(self, data: VendorContractCreate) -> VendorContractResult:
+        ...
+    async def update(
+        self, id: str, data: VendorContractUpdate
+    ) -> VendorContractResult | None:
+        ...
+    async def list_slas(
+        self, vendor_contract_id: str
+    ) -> list[VendorSLAResult]:
+        ...
+    async def create_sla(
+        self, data: VendorSLACreate
+    ) -> VendorSLAResult:
+        ...
+
+
+class IVendorSLAInstanceRepository(Protocol):
+    async def list_by_sla_id(
+        self, vendor_sla_id: str
+    ) -> list[VendorSLAInstanceResult]:
+        ...
+    async def create(
+        self, data: VendorSLAInstanceCreate
+    ) -> VendorSLAInstanceResult:
+        ...
+
+
+class IVendorPerformanceMetricRepository(Protocol):
+    async def list_by_vendor_id(
+        self, vendor_id: str
+    ) -> list[VendorPerformanceMetricResult]:
+        ...
+    async def create(
+        self, data: VendorPerformanceMetricCreate
+    ) -> VendorPerformanceMetricResult:
         ...
 
 

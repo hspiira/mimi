@@ -48,3 +48,47 @@ class BudgetReservationResponse(BaseModel):
     amount_minor: int
     created_at: datetime
     updated_at: datetime
+
+
+class BudgetConsumptionCreate(BaseModel):
+    consumable_type: str
+    consumable_id: str
+    amount: float
+    currency: str
+    description: str | None = None
+
+
+class BudgetConsumptionResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    budget_id: str
+    consumable_type: str
+    consumable_id: str
+    amount: float
+    currency: str
+    consumed_at: datetime
+    description: str | None
+    created_at: datetime
+    created_by: str | None
+
+
+class CostTrackingBreakdownCreate(BaseModel):
+    asset_id: str | None = None
+    purchase_order_line_id: str | None = None
+    cost_type: str
+    amount: float
+    currency: str
+
+
+class CostTrackingBreakdownResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    asset_id: str | None
+    purchase_order_line_id: str | None
+    cost_type: str
+    amount: float
+    currency: str
+    created_at: datetime
+    created_by: str | None

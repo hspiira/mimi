@@ -18,7 +18,14 @@ from app.infrastructure.persistence.models.audit_log import AuditLog
 from app.infrastructure.persistence.models.fault_report import FaultReport
 from app.infrastructure.persistence.models.branch import Branch
 from app.infrastructure.persistence.models.budget import Budget, BudgetReservation
+from app.infrastructure.persistence.models.budget_consumption import (
+    BudgetConsumption,
+)
+from app.infrastructure.persistence.models.cost_tracking_breakdown import (
+    CostTrackingBreakdown,
+)
 from app.infrastructure.persistence.models.claim import Claim
+from app.infrastructure.persistence.models.compliance_check import ComplianceCheck
 from app.infrastructure.persistence.models.cost_center import CostCenter
 from app.infrastructure.persistence.models.currency import Currency
 from app.infrastructure.persistence.models.delivery_note import DeliveryNote
@@ -76,6 +83,14 @@ from app.infrastructure.persistence.models.supplier import Supplier
 from app.infrastructure.persistence.models.tag_scheme import TagScheme
 from app.infrastructure.persistence.models.user import User
 from app.infrastructure.persistence.models.vendor import Vendor
+from app.infrastructure.persistence.models.vendor_contract import VendorContract
+from app.infrastructure.persistence.models.vendor_performance_metric import (
+    VendorPerformanceMetric,
+)
+from app.infrastructure.persistence.models.vendor_sla import VendorSLA
+from app.infrastructure.persistence.models.vendor_sla_instance import (
+    VendorSLAInstance,
+)
 from app.infrastructure.persistence.models.warranty import Warranty
 
 __all__ = [
@@ -89,8 +104,11 @@ __all__ = [
     "Branch",
     "FaultReport",
     "Budget",
+    "BudgetConsumption",
     "BudgetReservation",
+    "CostTrackingBreakdown",
     "Claim",
+    "ComplianceCheck",
     "CostCenter",
     "Currency",
     "DeliveryNote",
@@ -125,5 +143,9 @@ __all__ = [
     "TagScheme",
     "User",
     "Vendor",
+    "VendorContract",
+    "VendorPerformanceMetric",
+    "VendorSLA",
+    "VendorSLAInstance",
     "Warranty",
 ]

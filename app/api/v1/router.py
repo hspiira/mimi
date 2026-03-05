@@ -10,11 +10,15 @@ from app.api.v1.endpoints import (
     branches,
     budgets,
     claims,
+    compliance_checks,
     cost_centers,
+    cost_tracking_breakdown,
     currencies,
     delivery_notes,
     fault_reports,
     health,
+    insurance_claims,
+    insurance_policies,
     invoices,
     lpos,
     payments,
@@ -26,6 +30,7 @@ from app.api.v1.endpoints import (
     spare_parts,
     suppliers,
     tag_schemes,
+    vendor_contracts,
     vendors,
     warranties,
 )
@@ -73,6 +78,26 @@ api_router.include_router(
     tags=["warranties"],
 )
 api_router.include_router(
+    insurance_policies.router,
+    prefix="/insurance-policies",
+    tags=["insurance-policies"],
+)
+api_router.include_router(
+    insurance_claims.router,
+    prefix="/insurance-claims",
+    tags=["insurance-claims"],
+)
+api_router.include_router(
+    compliance_checks.router,
+    prefix="/compliance-checks",
+    tags=["compliance-checks"],
+)
+api_router.include_router(
+    vendor_contracts.router,
+    prefix="/vendor-contracts",
+    tags=["vendor-contracts"],
+)
+api_router.include_router(
     purchase_requests.router,
     prefix="/purchase-requests",
     tags=["purchase-requests"],
@@ -112,6 +137,11 @@ api_router.include_router(
     budgets.router,
     prefix="/budgets",
     tags=["budgets"],
+)
+api_router.include_router(
+    cost_tracking_breakdown.router,
+    prefix="/cost-tracking-breakdown",
+    tags=["cost-tracking-breakdown"],
 )
 api_router.include_router(
     claims.router,

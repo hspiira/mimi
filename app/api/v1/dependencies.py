@@ -17,10 +17,14 @@ from app.application.use_cases.audit_log import (
     RecordAuditEventUseCase,
 )
 from app.application.use_cases.budget import (
+    CreateBudgetConsumptionUseCase,
     CreateBudgetReservationUseCase,
     CreateBudgetUseCase,
+    CreateCostTrackingBreakdownUseCase,
+    ListBudgetConsumptionsByBudgetUseCase,
     ListBudgetReservationsByBudgetUseCase,
     ListBudgetsUseCase,
+    ListCostTrackingBreakdownUseCase,
 )
 from app.application.use_cases.claim import CreateClaimUseCase, ListClaimsByLpoUseCase
 from app.application.use_cases.delivery_note import (
@@ -146,6 +150,44 @@ from app.application.use_cases.warranty import (
     ListWarrantiesUseCase,
     UpdateWarrantyUseCase,
 )
+from app.application.use_cases.insurance_policy import (
+    CreateInsurancePolicyAssetUseCase,
+    CreateInsurancePolicyEndorsementUseCase,
+    CreateInsurancePolicyUseCase,
+    GetInsurancePolicyUseCase,
+    ListInsurancePoliciesUseCase,
+    ListInsurancePolicyAssetsUseCase,
+    ListInsurancePolicyEndorsementsUseCase,
+    UpdateInsurancePolicyUseCase,
+)
+from app.application.use_cases.insurance_claim import (
+    CreateInsuranceClaimPayoutUseCase,
+    CreateInsuranceClaimUseCase,
+    GetInsuranceClaimUseCase,
+    ListInsuranceClaimsUseCase,
+    ListInsuranceClaimPayoutsUseCase,
+    UpdateInsuranceClaimUseCase,
+)
+from app.application.use_cases.compliance_check import (
+    CreateComplianceCheckUseCase,
+    ListComplianceChecksUseCase,
+)
+from app.application.use_cases.vendor_contract import (
+    CreateVendorContractSLAUseCase,
+    CreateVendorContractUseCase,
+    GetVendorContractUseCase,
+    ListVendorContractSLAsUseCase,
+    ListVendorContractsUseCase,
+    UpdateVendorContractUseCase,
+)
+from app.application.use_cases.vendor_sla_instance import (
+    CreateVendorSLAInstanceUseCase,
+    ListVendorSLAInstancesUseCase,
+)
+from app.application.use_cases.vendor_performance_metric import (
+    CreateVendorPerformanceMetricUseCase,
+    ListVendorPerformanceMetricsUseCase,
+)
 from app.core.config import Settings, get_settings
 from app.infrastructure.auth import AzureOAuthClient, PasswordHasher, SessionStore
 from app.infrastructure.persistence.database import get_db, get_db_transactional
@@ -153,6 +195,12 @@ from app.infrastructure.persistence.repositories.audit_log_repo import AuditLogR
 from app.infrastructure.persistence.repositories.budget_repo import (
     BudgetRepository,
     BudgetReservationRepository,
+)
+from app.infrastructure.persistence.repositories.budget_consumption_repo import (
+    BudgetConsumptionRepository,
+)
+from app.infrastructure.persistence.repositories.cost_tracking_breakdown_repo import (
+    CostTrackingBreakdownRepository,
 )
 from app.infrastructure.persistence.repositories.claim_repo import ClaimRepository
 from app.infrastructure.persistence.repositories.domain_event_repo import (
@@ -210,6 +258,24 @@ from app.infrastructure.persistence.repositories.repair_order_repo import (
     RepairOrderRepository,
 )
 from app.infrastructure.persistence.repositories.warranty_repo import WarrantyRepository
+from app.infrastructure.persistence.repositories.insurance_policy_repo import (
+    InsurancePolicyRepository,
+)
+from app.infrastructure.persistence.repositories.insurance_claim_repo import (
+    InsuranceClaimRepository,
+)
+from app.infrastructure.persistence.repositories.compliance_check_repo import (
+    ComplianceCheckRepository,
+)
+from app.infrastructure.persistence.repositories.vendor_contract_repo import (
+    VendorContractRepository,
+)
+from app.infrastructure.persistence.repositories.vendor_sla_instance_repo import (
+    VendorSLAInstanceRepository,
+)
+from app.infrastructure.persistence.repositories.vendor_performance_metric_repo import (
+    VendorPerformanceMetricRepository,
+)
 from app.infrastructure.persistence.repositories.user_repo import UserRepository
 from app.infrastructure.persistence.services.lpo_number_generator import (
     LpoNumberGenerator,
@@ -721,6 +787,315 @@ def get_update_warranty_use_case(
     repo: Annotated[WarrantyRepository, Depends(get_warranty_repository_transactional)],
 ) -> UpdateWarrantyUseCase:
     return UpdateWarrantyUseCase(repo)
+
+
+# ----- Insurance policy -----
+async def get_insurance_policy_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> InsurancePolicyRepository:
+    return InsurancePolicyRepository(session)
+
+
+async def get_insurance_policy_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> InsurancePolicyRepository:
+    return InsurancePolicyRepository(session)
+
+
+def get_list_insurance_policies_use_case(
+    repo: Annotated[
+        InsurancePolicyRepository, Depends(get_insurance_policy_repository)
+    ],
+) -> ListInsurancePoliciesUseCase:
+    return ListInsurancePoliciesUseCase(repo)
+
+
+def get_create_insurance_policy_use_case(
+    repo: Annotated[
+        InsurancePolicyRepository,
+        Depends(get_insurance_policy_repository_transactional),
+    ],
+) -> CreateInsurancePolicyUseCase:
+    return CreateInsurancePolicyUseCase(repo)
+
+
+def get_get_insurance_policy_use_case(
+    repo: Annotated[
+        InsurancePolicyRepository, Depends(get_insurance_policy_repository)
+    ],
+) -> GetInsurancePolicyUseCase:
+    return GetInsurancePolicyUseCase(repo)
+
+
+def get_update_insurance_policy_use_case(
+    repo: Annotated[
+        InsurancePolicyRepository,
+        Depends(get_insurance_policy_repository_transactional),
+    ],
+) -> UpdateInsurancePolicyUseCase:
+    return UpdateInsurancePolicyUseCase(repo)
+
+
+def get_list_insurance_policy_assets_use_case(
+    repo: Annotated[
+        InsurancePolicyRepository, Depends(get_insurance_policy_repository)
+    ],
+) -> ListInsurancePolicyAssetsUseCase:
+    return ListInsurancePolicyAssetsUseCase(repo)
+
+
+def get_create_insurance_policy_asset_use_case(
+    repo: Annotated[
+        InsurancePolicyRepository,
+        Depends(get_insurance_policy_repository_transactional),
+    ],
+) -> CreateInsurancePolicyAssetUseCase:
+    return CreateInsurancePolicyAssetUseCase(repo)
+
+
+def get_list_insurance_policy_endorsements_use_case(
+    repo: Annotated[
+        InsurancePolicyRepository, Depends(get_insurance_policy_repository)
+    ],
+) -> ListInsurancePolicyEndorsementsUseCase:
+    return ListInsurancePolicyEndorsementsUseCase(repo)
+
+
+def get_create_insurance_policy_endorsement_use_case(
+    repo: Annotated[
+        InsurancePolicyRepository,
+        Depends(get_insurance_policy_repository_transactional),
+    ],
+) -> CreateInsurancePolicyEndorsementUseCase:
+    return CreateInsurancePolicyEndorsementUseCase(repo)
+
+
+# ----- Insurance claim -----
+async def get_insurance_claim_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> InsuranceClaimRepository:
+    return InsuranceClaimRepository(session)
+
+
+async def get_insurance_claim_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> InsuranceClaimRepository:
+    return InsuranceClaimRepository(session)
+
+
+def get_list_insurance_claims_use_case(
+    repo: Annotated[
+        InsuranceClaimRepository, Depends(get_insurance_claim_repository)
+    ],
+) -> ListInsuranceClaimsUseCase:
+    return ListInsuranceClaimsUseCase(repo)
+
+
+def get_create_insurance_claim_use_case(
+    repo: Annotated[
+        InsuranceClaimRepository,
+        Depends(get_insurance_claim_repository_transactional),
+    ],
+) -> CreateInsuranceClaimUseCase:
+    return CreateInsuranceClaimUseCase(repo)
+
+
+def get_get_insurance_claim_use_case(
+    repo: Annotated[
+        InsuranceClaimRepository, Depends(get_insurance_claim_repository)
+    ],
+) -> GetInsuranceClaimUseCase:
+    return GetInsuranceClaimUseCase(repo)
+
+
+def get_update_insurance_claim_use_case(
+    repo: Annotated[
+        InsuranceClaimRepository,
+        Depends(get_insurance_claim_repository_transactional),
+    ],
+) -> UpdateInsuranceClaimUseCase:
+    return UpdateInsuranceClaimUseCase(repo)
+
+
+def get_list_insurance_claim_payouts_use_case(
+    repo: Annotated[
+        InsuranceClaimRepository, Depends(get_insurance_claim_repository)
+    ],
+) -> ListInsuranceClaimPayoutsUseCase:
+    return ListInsuranceClaimPayoutsUseCase(repo)
+
+
+def get_create_insurance_claim_payout_use_case(
+    repo: Annotated[
+        InsuranceClaimRepository,
+        Depends(get_insurance_claim_repository_transactional),
+    ],
+) -> CreateInsuranceClaimPayoutUseCase:
+    return CreateInsuranceClaimPayoutUseCase(repo)
+
+
+# ----- Compliance check -----
+async def get_compliance_check_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> ComplianceCheckRepository:
+    return ComplianceCheckRepository(session)
+
+
+async def get_compliance_check_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> ComplianceCheckRepository:
+    return ComplianceCheckRepository(session)
+
+
+def get_list_compliance_checks_use_case(
+    repo: Annotated[
+        ComplianceCheckRepository, Depends(get_compliance_check_repository)
+    ],
+) -> ListComplianceChecksUseCase:
+    return ListComplianceChecksUseCase(repo)
+
+
+def get_create_compliance_check_use_case(
+    repo: Annotated[
+        ComplianceCheckRepository,
+        Depends(get_compliance_check_repository_transactional),
+    ],
+) -> CreateComplianceCheckUseCase:
+    return CreateComplianceCheckUseCase(repo)
+
+
+# ----- Vendor contract -----
+async def get_vendor_contract_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> VendorContractRepository:
+    return VendorContractRepository(session)
+
+
+async def get_vendor_contract_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> VendorContractRepository:
+    return VendorContractRepository(session)
+
+
+def get_list_vendor_contracts_use_case(
+    repo: Annotated[
+        VendorContractRepository, Depends(get_vendor_contract_repository)
+    ],
+) -> ListVendorContractsUseCase:
+    return ListVendorContractsUseCase(repo)
+
+
+def get_create_vendor_contract_use_case(
+    repo: Annotated[
+        VendorContractRepository,
+        Depends(get_vendor_contract_repository_transactional),
+    ],
+) -> CreateVendorContractUseCase:
+    return CreateVendorContractUseCase(repo)
+
+
+def get_get_vendor_contract_use_case(
+    repo: Annotated[
+        VendorContractRepository, Depends(get_vendor_contract_repository)
+    ],
+) -> GetVendorContractUseCase:
+    return GetVendorContractUseCase(repo)
+
+
+def get_update_vendor_contract_use_case(
+    repo: Annotated[
+        VendorContractRepository,
+        Depends(get_vendor_contract_repository_transactional),
+    ],
+) -> UpdateVendorContractUseCase:
+    return UpdateVendorContractUseCase(repo)
+
+
+def get_list_vendor_contract_slas_use_case(
+    repo: Annotated[
+        VendorContractRepository, Depends(get_vendor_contract_repository)
+    ],
+) -> ListVendorContractSLAsUseCase:
+    return ListVendorContractSLAsUseCase(repo)
+
+
+def get_create_vendor_contract_sla_use_case(
+    repo: Annotated[
+        VendorContractRepository,
+        Depends(get_vendor_contract_repository_transactional),
+    ],
+) -> CreateVendorContractSLAUseCase:
+    return CreateVendorContractSLAUseCase(repo)
+
+
+# ----- Vendor SLA instance -----
+async def get_vendor_sla_instance_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> VendorSLAInstanceRepository:
+    return VendorSLAInstanceRepository(session)
+
+
+async def get_vendor_sla_instance_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> VendorSLAInstanceRepository:
+    return VendorSLAInstanceRepository(session)
+
+
+def get_list_vendor_sla_instances_use_case(
+    instance_repo: Annotated[
+        VendorSLAInstanceRepository,
+        Depends(get_vendor_sla_instance_repository),
+    ],
+    contract_repo: Annotated[
+        VendorContractRepository, Depends(get_vendor_contract_repository)
+    ],
+) -> ListVendorSLAInstancesUseCase:
+    return ListVendorSLAInstancesUseCase(instance_repo, contract_repo)
+
+
+def get_create_vendor_sla_instance_use_case(
+    instance_repo: Annotated[
+        VendorSLAInstanceRepository,
+        Depends(get_vendor_sla_instance_repository_transactional),
+    ],
+    contract_repo: Annotated[
+        VendorContractRepository, Depends(get_vendor_contract_repository)
+    ],
+) -> CreateVendorSLAInstanceUseCase:
+    return CreateVendorSLAInstanceUseCase(instance_repo, contract_repo)
+
+
+# ----- Vendor performance metric -----
+async def get_vendor_performance_metric_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> VendorPerformanceMetricRepository:
+    return VendorPerformanceMetricRepository(session)
+
+
+async def get_vendor_performance_metric_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> VendorPerformanceMetricRepository:
+    return VendorPerformanceMetricRepository(session)
+
+
+def get_list_vendor_performance_metrics_use_case(
+    metric_repo: Annotated[
+        VendorPerformanceMetricRepository,
+        Depends(get_vendor_performance_metric_repository),
+    ],
+    vendor_repo: Annotated[VendorRepository, Depends(get_vendor_repository)],
+) -> ListVendorPerformanceMetricsUseCase:
+    return ListVendorPerformanceMetricsUseCase(metric_repo, vendor_repo)
+
+
+def get_create_vendor_performance_metric_use_case(
+    metric_repo: Annotated[
+        VendorPerformanceMetricRepository,
+        Depends(get_vendor_performance_metric_repository_transactional),
+    ],
+    vendor_repo: Annotated[VendorRepository, Depends(get_vendor_repository)],
+) -> CreateVendorPerformanceMetricUseCase:
+    return CreateVendorPerformanceMetricUseCase(metric_repo, vendor_repo)
 
 
 async def get_purchase_request_repository(
@@ -1279,6 +1654,70 @@ def get_list_budget_reservations_by_budget_use_case(
 ) -> ListBudgetReservationsByBudgetUseCase:
     """List budget reservations by budget use case."""
     return ListBudgetReservationsByBudgetUseCase(repo)
+
+
+async def get_budget_consumption_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> BudgetConsumptionRepository:
+    return BudgetConsumptionRepository(session)
+
+
+async def get_budget_consumption_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> BudgetConsumptionRepository:
+    return BudgetConsumptionRepository(session)
+
+
+def get_list_budget_consumptions_by_budget_use_case(
+    consumption_repo: Annotated[
+        BudgetConsumptionRepository,
+        Depends(get_budget_consumption_repository),
+    ],
+    budget_repo: Annotated[BudgetRepository, Depends(get_budget_repository)],
+) -> ListBudgetConsumptionsByBudgetUseCase:
+    return ListBudgetConsumptionsByBudgetUseCase(consumption_repo, budget_repo)
+
+
+def get_create_budget_consumption_use_case(
+    consumption_repo: Annotated[
+        BudgetConsumptionRepository,
+        Depends(get_budget_consumption_repository_transactional),
+    ],
+    budget_repo: Annotated[
+        BudgetRepository, Depends(get_budget_repository)
+    ],
+) -> CreateBudgetConsumptionUseCase:
+    return CreateBudgetConsumptionUseCase(consumption_repo, budget_repo)
+
+
+async def get_cost_tracking_breakdown_repository(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> CostTrackingBreakdownRepository:
+    return CostTrackingBreakdownRepository(session)
+
+
+async def get_cost_tracking_breakdown_repository_transactional(
+    session: Annotated[AsyncSession, Depends(get_db_transactional)],
+) -> CostTrackingBreakdownRepository:
+    return CostTrackingBreakdownRepository(session)
+
+
+def get_list_cost_tracking_breakdown_use_case(
+    repo: Annotated[
+        CostTrackingBreakdownRepository,
+        Depends(get_cost_tracking_breakdown_repository),
+    ],
+) -> ListCostTrackingBreakdownUseCase:
+    return ListCostTrackingBreakdownUseCase(repo)
+
+
+def get_create_cost_tracking_breakdown_use_case(
+    repo: Annotated[
+        CostTrackingBreakdownRepository,
+        Depends(get_cost_tracking_breakdown_repository_transactional),
+    ],
+) -> CreateCostTrackingBreakdownUseCase:
+    return CreateCostTrackingBreakdownUseCase(repo)
 
 
 async def get_claim_repository(

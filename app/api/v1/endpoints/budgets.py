@@ -4,23 +4,30 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends
 
+from decimal import Decimal
+
 from app.api.v1.dependencies import (
     get_budget_repository,
     get_budget_reservation_repository,
+    get_create_budget_consumption_use_case,
     get_create_budget_reservation_use_case,
     get_create_budget_use_case,
+    get_list_budget_consumptions_by_budget_use_case,
     get_list_budget_reservations_by_budget_use_case,
     get_list_budgets_use_case,
 )
 from app.application.dtos.budget import (
+    BudgetConsumptionCreate as BudgetConsumptionCreateDTO,
     BudgetCreate as BudgetCreateDTO,
     BudgetReservationCreate as ReservationCreateDTO,
     BudgetResult,
     BudgetReservationResult,
 )
 from app.application.use_cases.budget import (
+    CreateBudgetConsumptionUseCase,
     CreateBudgetReservationUseCase,
     CreateBudgetUseCase,
+    ListBudgetConsumptionsByBudgetUseCase,
     ListBudgetReservationsByBudgetUseCase,
     ListBudgetsUseCase,
 )
@@ -30,6 +37,8 @@ from app.infrastructure.persistence.repositories.budget_repo import (
     BudgetReservationRepository,
 )
 from app.schemas.budget import (
+    BudgetConsumptionCreate,
+    BudgetConsumptionResponse,
     BudgetCreate,
     BudgetReservationCreate,
     BudgetResponse,
@@ -133,6 +142,64 @@ async def list_budget_reservations(
     """List reservations for a budget."""
     dtos = await use_case.execute(budget_id)
     return [_reservation_to_response(d) for d in dtos]
+
+
+def _consumption_to_response(dto) -> BudgetConsumptionResponse:
+    return BudgetConsumptionResponse(
+        id=dto.id,
+        budget_id=dto.budget_id,
+        consumable_type=dto.consumable_type,
+        consumable_id=dto.consumable_id,
+        amount=float(dto.amount),
+        currency=dto.currency,
+        consumed_at=dto.consumed_at,
+        description=dto.description,
+        created_at=dto.created_at,
+        created_by=dto.created_by,
+    )
+
+
+@router.get(
+    "/{budget_id}/consumption",
+    response_model=list[BudgetConsumptionResponse],
+)
+async def list_budget_consumption(
+    budget_id: str,
+    use_case: Annotated[
+        ListBudgetConsumptionsByBudgetUseCase,
+        Depends(get_list_budget_consumptions_by_budget_use_case),
+    ],
+) -> list[BudgetConsumptionResponse]:
+    """List consumption records for a budget."""
+    dtos = await use_case.execute(budget_id)
+    return [_consumption_to_response(d) for d in dtos]
+
+
+@router.post(
+    "/{budget_id}/consumption",
+    response_model=BudgetConsumptionResponse,
+    status_code=201,
+)
+async def create_budget_consumption(
+    budget_id: str,
+    body: BudgetConsumptionCreate,
+    use_case: Annotated[
+        CreateBudgetConsumptionUseCase,
+        Depends(get_create_budget_consumption_use_case),
+    ],
+) -> BudgetConsumptionResponse:
+    """Record budget consumption (PO, invoice, repair, etc.)."""
+    dto = await use_case.execute(
+        BudgetConsumptionCreateDTO(
+            budget_id=budget_id,
+            consumable_type=body.consumable_type,
+            consumable_id=body.consumable_id,
+            amount=Decimal(str(body.amount)),
+            currency=body.currency,
+            description=body.description,
+        )
+    )
+    return _consumption_to_response(dto)
 
 
 @router.get("/{budget_id}", response_model=BudgetResponse)

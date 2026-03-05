@@ -4,8 +4,12 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends
 
+from decimal import Decimal
+
 from app.api.v1.dependencies import (
+    get_create_vendor_performance_metric_use_case,
     get_create_vendor_use_case,
+    get_list_vendor_performance_metrics_use_case,
     get_list_vendors_use_case,
     get_update_vendor_use_case,
     get_vendor_repository,
@@ -14,14 +18,25 @@ from app.application.dtos.vendor import (
     VendorCreate as VendorCreateDTO,
     VendorUpdate as VendorUpdateDTO,
 )
+from app.application.dtos.vendor_contract import (
+    VendorPerformanceMetricCreate as VendorPerformanceMetricCreateDTO,
+)
 from app.application.use_cases.vendor import (
     CreateVendorUseCase,
     ListVendorsUseCase,
     UpdateVendorUseCase,
 )
+from app.application.use_cases.vendor_performance_metric import (
+    CreateVendorPerformanceMetricUseCase,
+    ListVendorPerformanceMetricsUseCase,
+)
 from app.domain.exceptions import ResourceNotFoundException
 from app.infrastructure.persistence.repositories.vendor_repo import VendorRepository
 from app.schemas.vendor import VendorCreate, VendorResponse, VendorUpdate
+from app.schemas.vendor_contract import (
+    VendorPerformanceMetricCreate,
+    VendorPerformanceMetricResponse,
+)
 
 router = APIRouter()
 
@@ -96,6 +111,64 @@ async def create_vendor(
         )
     )
     return _to_response(dto)
+
+
+def _metric_to_response(dto) -> VendorPerformanceMetricResponse:
+    return VendorPerformanceMetricResponse(
+        id=dto.id,
+        vendor_id=dto.vendor_id,
+        metric_type=dto.metric_type,
+        period_start=dto.period_start,
+        period_end=dto.period_end,
+        value=float(dto.value) if dto.value is not None else None,
+        count_met=dto.count_met,
+        count_total=dto.count_total,
+        created_at=dto.created_at,
+    )
+
+
+@router.get(
+    "/{vendor_id}/performance-metrics",
+    response_model=list[VendorPerformanceMetricResponse],
+)
+async def list_vendor_performance_metrics(
+    vendor_id: str,
+    use_case: Annotated[
+        ListVendorPerformanceMetricsUseCase,
+        Depends(get_list_vendor_performance_metrics_use_case),
+    ],
+) -> list[VendorPerformanceMetricResponse]:
+    """List performance metrics for a vendor."""
+    dtos = await use_case.execute(vendor_id)
+    return [_metric_to_response(d) for d in dtos]
+
+
+@router.post(
+    "/{vendor_id}/performance-metrics",
+    response_model=VendorPerformanceMetricResponse,
+    status_code=201,
+)
+async def create_vendor_performance_metric(
+    vendor_id: str,
+    body: VendorPerformanceMetricCreate,
+    use_case: Annotated[
+        CreateVendorPerformanceMetricUseCase,
+        Depends(get_create_vendor_performance_metric_use_case),
+    ],
+) -> VendorPerformanceMetricResponse:
+    """Record a vendor performance metric."""
+    dto = await use_case.execute(
+        VendorPerformanceMetricCreateDTO(
+            vendor_id=vendor_id,
+            metric_type=body.metric_type,
+            period_start=body.period_start,
+            period_end=body.period_end,
+            value=Decimal(str(body.value)) if body.value is not None else None,
+            count_met=body.count_met,
+            count_total=body.count_total,
+        )
+    )
+    return _metric_to_response(dto)
 
 
 @router.get("/{vendor_id}", response_model=VendorResponse)
